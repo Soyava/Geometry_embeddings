@@ -1,0 +1,439 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-03T12:20:47.833331+00:00",
+    "python_version": "3.12.0",
+    "platform": "macOS-15.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "device": "mps",
+    "mps_available": true,
+    "packages": {
+      "torch": "2.15.0",
+      "transformers": "5.25.1",
+      "huggingface-hub": "2.5.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "pyarrow": "26.0.1",
+      "scikit-learn": "1.9.1",
+      "pyyaml": "6.0.4"
+    }
+  },
+  "revisions": {
+    "dataset_repo": "BeIR/scifact",
+    "dataset_revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+    "qrels_repo": "BeIR/scifact-qrels",
+    "qrels_revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+    "encoder_repo": "intfloat/e5-small-v2",
+    "encoder_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52"
+  },
+  "scifact_validation": {
+    "n_documents": 5183,
+    "n_queries": 1109,
+    "n_qrel_queries": 300,
+    "n_qrel_pairs": 339,
+    "n_positive_qrel_pairs": 339,
+    "n_self_qrel_pairs": 0,
+    "n_empty_titles": 0,
+    "n_empty_docs": 0,
+    "n_empty_queries": 0,
+    "n_missing_qrel_docs": 0
+  },
+  "table_3_3_verified": true,
+  "benchmark_1000_docs": {
+    "n_docs": 1000,
+    "elapsed_sec": 9.123,
+    "docs_per_sec": 109.62,
+    "memory": {
+      "peak_rss_mb": 673.38,
+      "mps_current_allocated_mb": 127.56,
+      "mps_driver_allocated_mb": 2080.62
+    },
+    "extrapolated_124k_1_encoder_min": 18.85,
+    "extrapolated_124k_2_encoders_min": 37.71,
+    "discarded_for_quality_eval": true
+  },
+  "full_run_metrics": {
+    "timings_sec": {
+      "encode_corpus": 45.073,
+      "encode_queries": 0.284,
+      "exact_retrieval_top100": 0.0287,
+      "feature_extraction_top50": 0.1618
+    },
+    "throughput_full_corpus_docs_per_sec": 114.99,
+    "extrapolated_124k_1_encoder_full_rate_min": 17.97,
+    "extrapolated_124k_2_encoders_full_rate_min": 35.95,
+    "memory": {
+      "peak_rss_mb": 699.52,
+      "mps_current_allocated_mb": 127.56,
+      "mps_driver_allocated_mb": 2080.62
+    },
+    "norm_checks": {
+      "max_doc_norm_err": 7.484626030063168e-09,
+      "max_query_norm_err": 7.102380794599128e-09
+    },
+    "retrieval_checks": {
+      "n_dup_queries": 0,
+      "n_self_matches": 0,
+      "n_non_monotonic": 0
+    },
+    "n_excluded_empty_rq": 0,
+    "retrieval_quality": {
+      "n_queries": 300,
+      "n_errors": 55,
+      "error_rate": 0.18333333333333332,
+      "mean_ndcg_at_10": 0.687499226674564,
+      "untrained_neg_s1_auroc": 0.7490909090909091
+    }
+  },
+  "rank_check_verified_count": 300,
+  "sample_10_queries": [
+    {
+      "query_id": "1",
+      "source_group": "Table 3.3",
+      "query_snippet": "0-dimensional biomaterials show inductive properties.",
+      "relevant_doc_ranks_top100": {
+        "31715818": 5
+      },
+      "best_relevant_rank_top100": 5,
+      "error_y": 0,
+      "ndcg_at_10": 0.3869
+    },
+    {
+      "query_id": "3",
+      "source_group": "Table 3.3",
+      "query_snippet": "1,000 genomes project enables mapping of genetic sequence variation consisting of ...",
+      "relevant_doc_ranks_top100": {
+        "14717500": 4
+      },
+      "best_relevant_rank_top100": 4,
+      "error_y": 0,
+      "ndcg_at_10": 0.4307
+    },
+    {
+      "query_id": "5",
+      "source_group": "Table 3.3",
+      "query_snippet": "1/2000 in UK have abnormal PrP positivity.",
+      "relevant_doc_ranks_top100": {
+        "13734012": 3
+      },
+      "best_relevant_rank_top100": 3,
+      "error_y": 0,
+      "ndcg_at_10": 0.5
+    },
+    {
+      "query_id": "13",
+      "source_group": "Table 3.3",
+      "query_snippet": "5% of perinatal mortality is due to low birth weight.",
+      "relevant_doc_ranks_top100": {
+        "1606628": 27
+      },
+      "best_relevant_rank_top100": 27,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    },
+    {
+      "query_id": "36",
+      "source_group": "Table 3.3",
+      "query_snippet": "A deficiency of vitamin B12 increases blood levels of homocysteine.",
+      "relevant_doc_ranks_top100": {
+        "11705328": 2,
+        "5152028": 20
+      },
+      "best_relevant_rank_top100": 2,
+      "error_y": 0,
+      "ndcg_at_10": 0.3869
+    },
+    {
+      "query_id": "1049",
+      "source_group": "Error sample",
+      "query_snippet": "Ribosomopathies have a low degree of cell and tissue specific pathology.",
+      "relevant_doc_ranks_top100": {
+        "12486491": 11
+      },
+      "best_relevant_rank_top100": 11,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    },
+    {
+      "query_id": "1179",
+      "source_group": "Error sample",
+      "query_snippet": "The PRR MDA5 has a central DExD/H RNA helices domain.",
+      "relevant_doc_ranks_top100": {
+        "31272411": 24
+      },
+      "best_relevant_rank_top100": 24,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    },
+    {
+      "query_id": "1200",
+      "source_group": "Error sample",
+      "query_snippet": "The binding orientation of the ML-SA1 activator at hTRPML2 is different from the b...",
+      "relevant_doc_ranks_top100": {
+        "3441524": 33
+      },
+      "best_relevant_rank_top100": 33,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    },
+    {
+      "query_id": "1110",
+      "source_group": "Error sample",
+      "query_snippet": "Suboptimal nutrition is not predictive of chronic disease",
+      "relevant_doc_ranks_top100": {
+        "13770184": ">100"
+      },
+      "best_relevant_rank_top100": -1,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    },
+    {
+      "query_id": "1175",
+      "source_group": "Error sample",
+      "query_snippet": "The PPR MDA5 has two N-terminal CARD domains.",
+      "relevant_doc_ranks_top100": {
+        "31272411": ">100"
+      },
+      "best_relevant_rank_top100": -1,
+      "error_y": 1,
+      "ndcg_at_10": 0.0
+    }
+  ],
+  "synthetic_geometry_checks": [
+    {
+      "case": "Одинаковые векторы (K=50, m=384)",
+      "expected": {
+        "coherence": 1.0,
+        "pairwise_sim_var": 0.0,
+        "erank_norm": 0.0,
+        "pc1_share": 0.0,
+        "cov_trace": 0.0
+      },
+      "computed": {
+        "coherence": 1.0,
+        "pairwise_sim_var": 0.0,
+        "erank_norm": 0.0,
+        "pc1_share": 0.0,
+        "cov_trace": 0.0
+      },
+      "max_abs_err": 0.0,
+      "identities_ok": true
+    },
+    {
+      "case": "Два противоположных направления ±e1 (K=50, m=384)",
+      "expected": {
+        "coherence": -0.02040816326530612,
+        "pairwise_sim_var": 0.9995835068721366,
+        "erank_norm": 0.02040816326530612,
+        "pc1_share": 1.0,
+        "cov_trace": 1.0204081632653061
+      },
+      "computed": {
+        "coherence": -0.02040816326530612,
+        "pairwise_sim_var": 0.9995835068721365,
+        "erank_norm": 0.02040816326530612,
+        "pc1_share": 1.0,
+        "cov_trace": 1.0204081632653064
+      },
+      "max_abs_err": 2.220446049250313e-16,
+      "identities_ok": true
+    },
+    {
+      "case": "Две равные ортогональные оси ±e1, ±e2 (K=48, m=384)",
+      "expected": {
+        "coherence": -0.02127659574468085,
+        "pairwise_sim_var": 0.488909008601177,
+        "erank_norm": 0.0425531914893617,
+        "pc1_share": 0.5,
+        "cov_trace": 1.0212765957446808
+      },
+      "computed": {
+        "coherence": -0.02127659574468085,
+        "pairwise_sim_var": 0.4889090086011769,
+        "erank_norm": 0.0425531914893617,
+        "pc1_share": 0.5,
+        "cov_trace": 1.0212765957446808
+      },
+      "max_abs_err": 5.551115123125783e-17,
+      "identities_ok": true
+    },
+    {
+      "case": "Ортонормированный набор e1..e50 (K=50, m=384)",
+      "expected": {
+        "coherence": 0.0,
+        "pairwise_sim_var": 0.0,
+        "erank_norm": 1.0,
+        "pc1_share": 0.02040816326530612,
+        "cov_trace": 1.0
+      },
+      "computed": {
+        "coherence": 0.0,
+        "pairwise_sim_var": 0.0,
+        "erank_norm": 0.9999999999999999,
+        "pc1_share": 0.020408163265306138,
+        "cov_trace": 1.0000000000000004
+      },
+      "max_abs_err": 4.440892098500626e-16,
+      "identities_ok": true
+    }
+  ],
+  "geometry_identities_real_queries": {
+    "n_passed": 300,
+    "n_total": 300,
+    "max_coherence_identity_err": 3.9116709871223065e-11,
+    "max_trace_identity_err": 1.916725861361712e-09
+  },
+  "feature_summary_b4": {
+    "s1": {
+      "min": 0.8028320670127869,
+      "p25": 0.8576504588127136,
+      "median": 0.8726797103881836,
+      "mean": 0.8723973961671193,
+      "std": 0.02517355950975524,
+      "p75": 0.8884235471487045,
+      "max": 0.9423219561576843
+    },
+    "gap_1_2": {
+      "min": 1.2516975402832031e-05,
+      "p25": 0.0037513822317123413,
+      "median": 0.010530084371566772,
+      "mean": 0.016606742739677428,
+      "std": 0.016361765697426832,
+      "p75": 0.026551082730293274,
+      "max": 0.08526939153671265
+    },
+    "gap_1_10": {
+      "min": 0.004960775375366211,
+      "p25": 0.020654261112213135,
+      "median": 0.03176480531692505,
+      "mean": 0.035389517744382225,
+      "std": 0.019540363897260864,
+      "p75": 0.0470723956823349,
+      "max": 0.10156482458114624
+    },
+    "mean_top10": {
+      "min": 0.785182100534439,
+      "p25": 0.8344670742750168,
+      "median": 0.8476700752973556,
+      "mean": 0.8467078519860904,
+      "std": 0.018892163067960648,
+      "p75": 0.8595580488443375,
+      "max": 0.8962433159351348
+    },
+    "std_top10": {
+      "min": 0.0016525345524826698,
+      "p25": 0.006618589948552048,
+      "median": 0.010077088705576675,
+      "mean": 0.011292006432758796,
+      "std": 0.006082726456396254,
+      "p75": 0.014929964710708387,
+      "max": 0.036870412187353076
+    },
+    "slope_top50": {
+      "min": -0.0017912937555851199,
+      "p25": -0.000653387642994362,
+      "median": -0.0004994204937338399,
+      "mean": -0.0005528460162885192,
+      "std": 0.00021145422709047403,
+      "p75": -0.00041119214080247277,
+      "max": -0.0002545747150178431
+    },
+    "p90_minus_p10_top50": {
+      "min": 0.006743758916854858,
+      "p25": 0.013353902101516657,
+      "median": 0.016424947977066007,
+      "mean": 0.01896091910203298,
+      "std": 0.008515035442469019,
+      "p75": 0.022272339463233926,
+      "max": 0.07215504050254817
+    },
+    "query_token_len": {
+      "min": 5.0,
+      "p25": 15.0,
+      "median": 19.0,
+      "mean": 20.843333333333334,
+      "std": 8.700062788891683,
+      "p75": 25.0,
+      "max": 62.0
+    },
+    "mean_doc_token_len_top50": {
+      "min": 243.62,
+      "p25": 310.015,
+      "median": 345.15999999999997,
+      "mean": 356.2691333333333,
+      "std": 63.164121377145044,
+      "p75": 395.06,
+      "max": 541.78
+    },
+    "coherence": {
+      "min": 0.8176762579038893,
+      "p25": 0.842105600718005,
+      "median": 0.8481147503757323,
+      "mean": 0.8477413979050942,
+      "std": 0.009624712177379313,
+      "p75": 0.8544939089000863,
+      "max": 0.8731062919242994
+    },
+    "pairwise_sim_var": {
+      "min": 0.00023598957869209696,
+      "p25": 0.00037197914118104156,
+      "median": 0.0004366095069971179,
+      "mean": 0.0004744048944491312,
+      "std": 0.00015479995515241745,
+      "p75": 0.0005451282841167608,
+      "max": 0.001247302101039037
+    },
+    "erank_norm": {
+      "min": 0.6504968803258273,
+      "p25": 0.753625714318963,
+      "median": 0.7786288791088868,
+      "mean": 0.7731108505169344,
+      "std": 0.03610452365429613,
+      "p75": 0.7986313763138316,
+      "max": 0.8433973727433628
+    },
+    "pc1_share": {
+      "min": 0.0591235530986572,
+      "p25": 0.07604397411718244,
+      "median": 0.08454492916706458,
+      "mean": 0.08857366144061478,
+      "std": 0.01822817128204632,
+      "p75": 0.09950162043574329,
+      "max": 0.1635604640892461
+    }
+  },
+  "reproducibility_run1_vs_run2": {
+    "exact_ids_and_labels_match": true,
+    "max_abs_diff_corpus_embeddings": 0.0,
+    "max_abs_diff_query_embeddings": 0.0,
+    "max_abs_diff_retrieval_scores": 0.0,
+    "max_abs_diff_features_b4": 0.0,
+    "max_abs_diff_ndcg_at_10": 0.0
+  },
+  "artifact_files": {
+    "corpus_embeddings.npz": {
+      "size_kb": 7977.71,
+      "sha256": "c1d74e3803a62ab955c468b06f908af9ac079444715fd7de7220b1d0d01ac727"
+    },
+    "query_embeddings.npz": {
+      "size_kb": 456.61,
+      "sha256": "27a5d1ced5c4f877a056aa63868105e4cfd8df244acf8e94f7633083b1303146"
+    },
+    "retrieval_top100.npz": {
+      "size_kb": 1411.93,
+      "sha256": "f2dcd541ac4d34a42524b4827cc5840f3a9f6a65a93b6d33f6ef914e78846e4b"
+    },
+    "retrieval_top100.parquet": {
+      "size_kb": 260.96,
+      "sha256": "16695e13cade9caf301e1299690d6a93e76304da2c7ae403ec7f1943fe183bdc"
+    },
+    "features_top50.parquet": {
+      "size_kb": 49.19,
+      "sha256": "4a342a4bd122f178b86fb2b094ac3ca2d7af5abde55a7feed56f8ceb86ae3883"
+    },
+    "eval_labels.parquet": {
+      "size_kb": 6.03,
+      "sha256": "bd0ca56e03703fdf2d1f38ddbb01cb949b896127b2dccf9a9c7c16e60e7f3a41"
+    }
+  }
+}
