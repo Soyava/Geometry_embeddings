@@ -1,4 +1,4 @@
-"""Two-phase target-isolated cross-collection transfer protocol (Section 5.5 & Figure 5.1)."""
+"""Target-isolated cross-collection transfer protocol (Section 5.5, Figure 5.1)."""
 
 from __future__ import annotations
 
@@ -74,10 +74,10 @@ def run_transfer_prediction_fold(
     source_labels_by_collection: Mapping[str, pd.DataFrame],
     passport: PassportConfig,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Phase 1 (Figure 5.1): Fit all 8 predictors strictly on source collections and predict target.
+    """Fit predictors on source collections and predict on target collection (Section 5.5).
 
-    Hard anti-leakage guard: rejects any invocation where `target_collection` appears in
-    `source_labels_by_collection` or where feature/PDQPP tables contain label columns.
+    Raises ValueError if `target_collection` appears in `source_labels_by_collection`
+    or if feature/PDQPP tables contain label columns.
     """
     if target_collection in source_labels_by_collection:
         raise ValueError(
@@ -212,7 +212,7 @@ def evaluate_frozen_predictions(
     seed: int = 42,
     ci: float = 0.95,
 ) -> dict[str, pd.DataFrame]:
-    """Phase 2 (Figure 5.1): Evaluate frozen target predictions against target eval_labels."""
+    """Evaluate saved target predictions against target relevance labels (Sections 5.6-5.7)."""
     metric_rows: list[dict[str, object]] = []
     reliability_frames: list[pd.DataFrame] = []
     rc_curve_frames: list[pd.DataFrame] = []

@@ -15,8 +15,10 @@ dist/
 .ruff_cache/
 .mypy_cache/
 
-# Data, cached models, and experiment outputs
+# Data, cached models, and heavy binary artifacts
 data/
-outputs/
 artifacts/
 .cache/
+outputs/**/*.npz
+outputs/**/retrieval_top100.parquet
+outputs/**/_repro_check/

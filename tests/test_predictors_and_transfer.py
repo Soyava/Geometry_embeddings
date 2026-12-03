@@ -208,7 +208,7 @@ def test_transfer_anti_leakage_guard_and_end_to_end_modes() -> None:
     for _, sources in holdout_folds:
         assert set(sources) == {"fiqa", "arguana", "cqadupstack_android"}
 
-    # Anti-leakage guard: passing target collection inside source_labels_by_collection MUST raise!
+    # Passing target collection inside source_labels_by_collection raises ValueError.
     with pytest.raises(ValueError, match="Target-label isolation violation"):
         run_transfer_prediction_fold(
             mode="loco",
@@ -217,11 +217,11 @@ def test_transfer_anti_leakage_guard_and_end_to_end_modes() -> None:
             source_collections=["nfcorpus", "fiqa", "arguana", "scidocs", "cqadupstack_android"],
             features_by_collection=features_by_coll,
             pdqpp_by_collection=pdqpp_by_coll,
-            source_labels_by_collection=labels_by_coll,  # contains 'scifact'!
+            source_labels_by_collection=labels_by_coll,  # includes 'scifact'
             passport=passport,
         )
 
-    # Anti-leakage guard: forbidden label column inside feature table MUST raise!
+    # Forbidden label column inside feature table raises ValueError.
     leaked_features = dict(features_by_coll)
     leaked_features["scifact"] = features_by_coll["scifact"].assign(error_y=0)
     with pytest.raises(ValueError, match="forbidden columns"):
@@ -236,7 +236,7 @@ def test_transfer_anti_leakage_guard_and_end_to_end_modes() -> None:
             passport=passport,
         )
 
-    # End-to-end Phase 1 -> Phase 2 for sci_med_holdout
+    # End-to-end prediction and evaluation for sci_med_holdout.
     preds_by_target: dict[str, pd.DataFrame] = {}
     for target, sources in holdout_folds:
         src_labels = {c: labels_by_coll[c] for c in sources}

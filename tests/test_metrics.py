@@ -76,7 +76,7 @@ def test_brier_score_exact_and_validation() -> None:
 def test_risk_at_coverage_ceiling_and_label_free_tie_breaking() -> None:
     # N = 11 -> ceil(0.9 * 11) = ceil(9.9) = 10 -> actual coverage 10/11.
     qids = [f"q_{i:02d}" for i in range(11)]
-    # All equal predicted probabilities: tie-break must pick q_00 .. q_09 regardless of input order!
+    # Tie-break selects q_00..q_09 deterministically regardless of input order.
     p = np.full(11, 0.5)
     y = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])  # only q_10 is an error
 
@@ -191,8 +191,8 @@ def test_paired_bootstrap_diff_reproducibility_and_direction() -> None:
     assert math.isnan(float(degen["ci_low"]))
 
 
-def test_audit_regression_guards_and_boundary_precision() -> None:
-    # BUG 1 regression: NaN / fractional floats / swapped (p_pred, y_true) must raise ValueError.
+def test_metric_input_validation_and_boundary_precision() -> None:
+    # Reject NaN, non-binary floats, and swapped (p_pred, y_true) arguments.
     with pytest.raises(ValueError, match="NaN or Inf"):
         compute_brier_score(np.array([np.nan, 1.0]), np.array([0.2, 0.8]))
     with pytest.raises(ValueError, match="exact binary"):
@@ -200,18 +200,18 @@ def test_audit_regression_guards_and_boundary_precision() -> None:
     with pytest.raises(ValueError, match="exact binary"):
         compute_qpp_summary(np.array([0.1, 0.2, 0.8, 0.9]), np.array([0, 0, 1, 1]), ["q1", "q2", "q3", "q4"])
 
-    # BUG 2 regression: NaN / Inf relevance scores in qrels must raise ValueError in nDCG.
+    # Reject NaN or Inf relevance grades in qrels.
     with pytest.raises(ValueError, match="Non-finite relevance grade"):
         compute_ndcg_at_k(["d1", "d2"], {"d1": float("nan"), "d2": 1.0}, k=10)
     with pytest.raises(ValueError, match="Non-finite relevance grade"):
         compute_ndcg_at_k(["d1", "d2"], {"d1": float("inf"), "d2": 1.0}, k=10)
 
-    # WARN 2 regression: exact decimal boundary values 0.0, 0.1, ..., 1.0 land in expected bins.
+    # Exact decimal bin boundaries 0.0, 0.1, ..., 1.0.
     p_grid = np.array([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     bins = compute_reliability_bins(np.zeros(11, dtype=int), p_grid, n_bins=10)
     assert bins["count"].tolist() == [1, 1, 1, 1, 1, 1, 1, 1, 1, 2]
 
-    # WARN 5 regression: exact decimal coverage ceil(0.14 * 100) == 14 (no IEEE-754 overshoot).
+    # Exact decimal ceiling: ceil(0.14 * 100) == 14.
     rc = compute_risk_at_coverage(
         np.zeros(100, dtype=int),
         np.linspace(0.0, 1.0, 100),

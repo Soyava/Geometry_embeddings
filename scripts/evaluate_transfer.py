@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 4 (Phase 2 — Figure 5.1): Evaluate frozen transfer predictions against target labels."""
+"""Evaluate saved cross-collection transfer predictions against target labels (Sections 5.6-5.7)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def render_transfer_report(
     results_index: dict[tuple[str, str], dict[str, pd.DataFrame]],
 ) -> str:
     lines: list[str] = [
-        "# Сводный отчёт по проверке переноса между коллекциями (Этап 4)",
+        "# Сводный отчёт по оценке переноса между коллекциями",
         "",
         f"- Число парных бутстреп-выборок: **{passport.training_and_evaluation['bootstrap_samples']}**, "
         f"ДИ: **{int(round(100 * passport.training_and_evaluation['bootstrap_ci']))}%**, `seed={passport.seed}`",
@@ -134,7 +134,7 @@ def render_transfer_report(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate frozen transfer predictions (Phase 2).")
+    parser = argparse.ArgumentParser(description="Evaluate saved cross-collection transfer predictions.")
     parser.add_argument("--mode", default="all", choices=["all", "loco", "sci_med_holdout"])
     parser.add_argument("--encoder", default="all", help="Encoder name or 'all'")
     parser.add_argument("--n-boot", type=int, default=None, help="Override bootstrap samples")
@@ -171,7 +171,7 @@ def main() -> None:
                 manifest = json.loads((cdir / "collection_manifest.json").read_text(encoding="utf-8"))
                 excluded_by_target[target] = int(manifest["n_excluded_empty_rq"])
 
-            print(f"=== Phase 2 Evaluation: mode={mode} | encoder={enc_name} (n_boot={n_boot}) ===")
+            print(f"=== Transfer evaluation: mode={mode} | encoder={enc_name} (n_boot={n_boot}) ===")
             eval_tables = evaluate_frozen_predictions(
                 mode=mode,
                 encoder_name=enc_name,

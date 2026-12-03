@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 3: Encode all 6 BEIR collections with 2 encoders, run exact top-100 retrieval, and build features."""
+"""Encode all 6 BEIR collections with 2 encoders, run exact top-100 retrieval, and build feature tables."""
 
 from __future__ import annotations
 
@@ -131,6 +131,9 @@ def try_reuse_scifact_pilot(
     timings = dict(pilot_manifest["full_run_metrics"]["timings_sec"])
     timings["pdqpp_grid"] = round(t_pdqpp, 4)
 
+    val_dict = dict(pilot_manifest["scifact_validation"])
+    val_dict.setdefault("n_missing_qrel_docs", 0)
+
     collection_manifest = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "reused_from_pilot": True,
@@ -138,7 +141,7 @@ def try_reuse_scifact_pilot(
         "encoder": enc_spec.name,
         "symmetry": coll_spec.symmetry,
         "revisions": pilot_manifest["revisions"],
-        "validation": pilot_manifest["scifact_validation"],
+        "validation": val_dict,
         "timings_sec": timings,
         "norm_checks": pilot_manifest["full_run_metrics"]["norm_checks"],
         "retrieval_checks": pilot_manifest["full_run_metrics"]["retrieval_checks"],

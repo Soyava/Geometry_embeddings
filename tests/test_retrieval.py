@@ -75,7 +75,7 @@ def test_exact_cosine_search_self_exclusion_and_tie_breaking() -> None:
     doc_emb = l2_normalize(
         np.array(
             [
-                [1.0, 0.0, 0.0],  # q1 (self, cosine 1.0 -> must be excluded!)
+                [1.0, 0.0, 0.0],  # q1 (self, cosine 1.0 -> excluded)
                 [0.6, 0.8, 0.0],  # d_c (cosine 0.6)
                 [0.6, 0.8, 0.0],  # d_a (cosine 0.6, tie)
                 [0.6, 0.8, 0.0],  # d_b (cosine 0.6, tie)

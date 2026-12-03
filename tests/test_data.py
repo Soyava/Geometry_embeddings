@@ -83,7 +83,7 @@ def test_parquet_and_tsv_roundtrip_and_filtering(tmp_path: Path) -> None:
     assert data.corpus["d2"].merged_text == "Beta text"
 
     valid_qids, rel_sets, n_excluded = filter_evaluatable_queries(data)
-    # q2 has only score=0; q_self has only self-match doc_id==query_id -> both excluded!
+    # q2 has only score=0; q_self has only self-match doc_id == query_id -> both excluded.
     assert valid_qids == ["q1"]
     assert rel_sets == {"q1": {"d1"}}
     assert n_excluded == 2

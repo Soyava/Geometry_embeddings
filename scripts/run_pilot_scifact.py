@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Pilot run ("Первый рабочий запуск") on SciFact with intfloat/e5-small-v2.
-
-Executes all 7 verification items from План_дальнейшей_работы.docx:
-  1. Lock environment, library versions, and pinned HF revisions.
-  2. Download & validate SciFact; benchmark encoding on 1,000 docs (discarded for quality).
-  3. Encode full SciFact corpus & test queries; validate L2 norms and duplicate-free top-100.
-  4. Cross-check error labels Y(q) against top-100 ranks and output a 10-query inspection table.
-  5. Verify local geometry features on 4 hand-verifiable synthetic vector configurations.
-  6. Verify Equation (5.7) algebraic identities across all real SciFact test queries.
-  7. Persist all artifacts and confirm reproducibility across an independent second pass.
-"""
+"""SciFact x intfloat/e5-small-v2 pilot run: validation, benchmark, retrieval, features, and reproducibility check."""
 
 from __future__ import annotations
 
@@ -119,7 +109,7 @@ def collect_environment_info(device: torch.device) -> dict[str, Any]:
 
 
 def run_synthetic_geometry_checks() -> list[dict[str, Any]]:
-    """Step 5: Hand-verifiable analytical checks on 4 synthetic vector configurations."""
+    """Analytical checks on 4 synthetic vector configurations."""
     checks: list[dict[str, Any]] = []
 
     # 1. Identical unit vectors (K=50, m=384)
@@ -337,12 +327,12 @@ def execute_full_pass(
     }
 
 
-def build_manual_audit_table(
+def build_query_inspection_table(
     scifact: CollectionData,
     retrieval_doc_ids_by_qid: dict[str, list[str]],
     eval_df: pd.DataFrame,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Step 4: Independent cross-check on all 300 queries + 10-query inspection table."""
+    """Cross-check error labels on all queries and extract a 10-query inspection sample."""
     eval_map = eval_df.set_index("query_id").to_dict(orient="index")
 
     # Independent check on every single evaluatable query
@@ -378,7 +368,7 @@ def build_manual_audit_table(
     )
     selected_qids = (table33_qids + near_miss_qids + deep_miss_qids + extra_errors)[:10]
 
-    audit_rows: list[dict[str, Any]] = []
+    sample_rows: list[dict[str, Any]] = []
     for qid in selected_qids:
         row = eval_map[qid]
         retrieved = retrieval_doc_ids_by_qid[qid]
@@ -390,7 +380,7 @@ def build_manual_audit_table(
         snippet = scifact.queries[qid].replace("\n", " ").strip()
         if len(snippet) > 85:
             snippet = snippet[:82] + "..."
-        audit_rows.append(
+        sample_rows.append(
             {
                 "query_id": qid,
                 "source_group": "Table 3.3" if qid in table33_qids else "Error sample",
@@ -402,7 +392,7 @@ def build_manual_audit_table(
             }
         )
 
-    return audit_rows, n_verified
+    return sample_rows, n_verified
 
 
 def render_markdown_report(manifest: dict[str, Any]) -> str:
@@ -423,7 +413,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
         f"`BeIR/scifact-qrels@{manifest['revisions']['qrels_revision'][:10]}`, "
         f"`intfloat/e5-small-v2@{manifest['revisions']['encoder_revision'][:10]}`",
         "",
-        "## 1. Проверка данных SciFact (шаг 2)",
+        "## 1. Проверка данных SciFact",
         "",
         f"- Документов в корпусе: **{val['n_documents']}** (пустых заголовков: {val['n_empty_titles']}, пустых текстов: {val['n_empty_docs']})",
         f"- Всего запросов в `queries.parquet`: **{val['n_queries']}**, в тестовом сплите (`test.tsv`): **{val['n_qrel_queries']}**",
@@ -431,7 +421,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
         f"- Запросов, исключённых из оценки из-за пустого $R(q)$: **{full['n_excluded_empty_rq']}**",
         f"- Сверка первых 5 записей `test.tsv` с Таблицей 3.3 курсовой: **{'OK (5/5)' if manifest['table_3_3_verified'] else 'MISMATCH'}**",
         "",
-        "## 2. Замер производительности и прогноз затрат (шаги 2–3)",
+        "## 2. Замер производительности и прогноз затрат",
         "",
         f"- **Изолированный бенчмарк (1 000 документов, результаты отброшены):** `{bench['elapsed_sec']} с` "
         f"(`{bench['docs_per_sec']} док/с`), пиковый RSS `{bench['memory']['peak_rss_mb']} МиБ`, "
@@ -446,7 +436,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
         f"для 2 энкодеров (`e5-small-v2` + `bge-small-en-v1.5`) — **~{bench['extrapolated_124k_2_encoders_min']} мин** "
         f"(~**{full['extrapolated_124k_2_encoders_full_rate_min']} мин** по полному темпу).",
         "",
-        "## 3. Проверки нормирования, выдачи и качества поиска (шаги 3–4)",
+        "## 3. Проверки нормирования, выдачи и качества поиска",
         "",
         f"- Макс. отклонение нормы $L_2$: документы `{full['norm_checks']['max_doc_norm_err']:.2e}`, "
         f"запросы `{full['norm_checks']['max_query_norm_err']:.2e}`",
@@ -458,7 +448,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
         f"(доля ошибок: **{full['retrieval_quality']['error_rate']:.4f}**)",
         f"- Средний линейный `nDCG@10` (`trec_eval`): **{full['retrieval_quality']['mean_ndcg_at_10']:.4f}**",
         f"- Диагностический `AUROC(-s1)` (без обучения, проверка знака): **{full['retrieval_quality']['untrained_neg_s1_auroc']:.4f}**",
-        f"- Независимая сверка меток $Y(q)$ с рангами релевантных в топ-100: **{manifest['manual_audit_verified_count']}/{full['retrieval_quality']['n_queries']} (100%)**",
+        f"- Независимая сверка меток $Y(q)$ с рангами релевантных в топ-100: **{manifest['rank_check_verified_count']}/{full['retrieval_quality']['n_queries']} (100%)**",
         "",
         "### Выборочная сверка 10 запросов (5 из Таблицы 3.3 + 5 ошибочных)",
         "",
@@ -466,7 +456,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
         "| :--- | :--- | :--- | :--- | :---: | :---: | :---: |",
     ]
 
-    for row in manifest["manual_audit_sample_10"]:
+    for row in manifest["sample_10_queries"]:
         ranks_str = ", ".join(f"`{d}`→{r}" for d, r in row["relevant_doc_ranks_top100"].items())
         best = row["best_relevant_rank_top100"]
         best_str = str(best) if best > 0 else ">100"
@@ -478,7 +468,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 4. Аналитическая проверка синтетических конфигураций (шаг 5)",
+            "## 4. Аналитическая проверка синтетических конфигураций",
             "",
             "| Конфигурация | $C(q)$ | $V(q)$ | $e_r(q)$ | $h(q)$ | $\\operatorname{tr}(S)$ | Макс. ошибка vs формула |",
             "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -494,7 +484,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 5. Проверка тождеств (5.7) и распределение признаков на реальных 300 запросах (шаг 6)",
+            "## 5. Проверка тождеств (5.7) и распределение признаков на 300 запросах",
             "",
             f"- Тождества пройдены на **{ident['n_passed']}/{ident['n_total']}** запросах (`atol=1e-5`)",
             f"- $\\max |C(q) - (50\\|\\mu\\|^2 - 1)/49|$ = `{ident['max_coherence_identity_err']:.2e}`",
@@ -513,7 +503,7 @@ def render_markdown_report(manifest: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 6. Проверка воспроизводимости повторного запуска (шаг 7)",
+            "## 6. Проверка воспроизводимости повторного запуска",
             "",
             f"- Совпадение `doc_ids`, `query_ids`, всех `300 × 100` позиций выдачи, длин токенов и меток $Y(q)$: "
             f"**{'100% точно' if repro['exact_ids_and_labels_match'] else 'FAIL'}**",
@@ -628,12 +618,12 @@ def main() -> None:
         f"features {run1['timings_sec']['feature_extraction_top50']}s."
     )
 
-    print("[4/7] Performing independent rank-vs-error audit on all 300 queries + 10-query table...")
+    print("[4/7] Cross-checking ranks vs error labels on all 300 queries...")
     retrieval = run1["retrieval"]
     eval_df: pd.DataFrame = run1["eval_df"]
     features_df: pd.DataFrame = run1["features_df"]
     retrieval_by_qid = dict(zip(retrieval.query_ids, retrieval.doc_ids, strict=True))
-    audit_sample_10, n_verified = build_manual_audit_table(scifact, retrieval_by_qid, eval_df)
+    sample_10, n_verified = build_query_inspection_table(scifact, retrieval_by_qid, eval_df)
 
     merged_sanity = features_df[["query_id", "s1"]].merge(eval_df, on="query_id", how="inner")
     untrained_neg_s1_auroc = float(roc_auc_score(merged_sanity["error_y"], -merged_sanity["s1"]))
@@ -661,7 +651,7 @@ def main() -> None:
         verify_geometry_identities(row, k=k_geom, atol=1e-5)
         for row in features_df[["coherence", "mean_norm_sq", "cov_trace"]].to_dict(orient="records")
     )
-    assert identities_passed == len(features_df), f"Only {identities_passed}/{len(features_df)} passed Eq. 5.7!"
+    assert identities_passed == len(features_df), f"Only {identities_passed}/{len(features_df)} passed Eq. 5.7"
     print(
         f"    Eq. (5.7) verified on {identities_passed}/{len(features_df)} queries: "
         f"max|ΔC|={coherence_identity_errs.max():.2e}, max|Δtr(S)|={trace_identity_errs.max():.2e}."
@@ -737,7 +727,7 @@ def main() -> None:
         max_diff_feats = float(np.max(np.abs(f_1[b4_cols].to_numpy() - f_2[b4_cols].to_numpy())))
         max_diff_ndcg = float(np.max(np.abs(e_1["ndcg_at_10"].to_numpy() - e_2["ndcg_at_10"].to_numpy())))
 
-        assert exact_ids_and_labels, "Run 1 and Run 2 diverged in IDs, rankings, or labels!"
+        assert exact_ids_and_labels, "Run 1 and Run 2 diverged in IDs, rankings, or labels"
         assert max(max_diff_corpus, max_diff_queries, max_diff_scores, max_diff_feats, max_diff_ndcg) < 1e-6
 
         repro_summary = {
@@ -749,7 +739,7 @@ def main() -> None:
             "max_abs_diff_ndcg_at_10": max_diff_ndcg,
         }
         print(
-            f"    Reproducibility verified! max|Δcorpus|={max_diff_corpus:.2e}, "
+            f"    Reproducibility check passed: max|Δcorpus|={max_diff_corpus:.2e}, "
             f"max|Δscores|={max_diff_scores:.2e}, max|Δfeatures|={max_diff_feats:.2e}."
         )
     finally:
@@ -792,6 +782,7 @@ def main() -> None:
             "n_empty_titles": val_report.n_empty_titles,
             "n_empty_docs": val_report.n_empty_docs,
             "n_empty_queries": val_report.n_empty_queries,
+            "n_missing_qrel_docs": val_report.n_missing_qrel_docs,
         },
         "table_3_3_verified": table_3_3_ok,
         "benchmark_1000_docs": bench_summary,
@@ -812,8 +803,8 @@ def main() -> None:
                 "untrained_neg_s1_auroc": untrained_neg_s1_auroc,
             },
         },
-        "manual_audit_verified_count": n_verified,
-        "manual_audit_sample_10": audit_sample_10,
+        "rank_check_verified_count": n_verified,
+        "sample_10_queries": sample_10,
         "synthetic_geometry_checks": synth_checks,
         "geometry_identities_real_queries": {
             "n_passed": int(identities_passed),
@@ -831,7 +822,7 @@ def main() -> None:
 
     report_path = OUTPUT_DIR / "pilot_report.md"
     report_path.write_text(render_markdown_report(manifest), encoding="utf-8")
-    print(f"Pilot complete! Wrote {manifest_path} and {report_path}.")
+    print(f"Saved {manifest_path} and {report_path}.")
 
 
 if __name__ == "__main__":

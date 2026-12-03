@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Stage 4 (Phase 1 — Figure 5.1): Fit predictors on source collections & freeze target predictions.
+"""Fit predictors on source collections and save frozen target predictions (Section 5.5, Figure 5.1).
 
-STRICT TARGET-LABEL ISOLATION:
-For every target collection `target`, this script NEVER opens or reads
-`outputs/collections/<encoder>/<target>/eval_labels.parquet`. Target labels are opened ONLY in
-the separate evaluation script `scripts/evaluate_transfer.py` after predictions are saved to disk.
+For each target collection, `eval_labels.parquet` is read only for source collections;
+target labels are read separately in `scripts/evaluate_transfer.py`.
 """
 
 from __future__ import annotations
@@ -54,9 +52,9 @@ def main() -> None:
             pred_dir.mkdir(parents=True, exist_ok=True)
             model_dir.mkdir(parents=True, exist_ok=True)
 
-            print(f"=== Phase 1 Predictions: mode={mode} | encoder={enc_name} ({len(folds)} folds) ===")
+            print(f"=== Transfer predictions: mode={mode} | encoder={enc_name} ({len(folds)} folds) ===")
             for target_coll, source_colls in folds:
-                # Strictly load eval_labels ONLY for source collections (NEVER target_coll!)
+                # Load eval_labels only for source collections.
                 assert target_coll not in source_colls
                 source_labels = {
                     src: pd.read_parquet(COLLECTIONS_DIR / enc_name / src / "eval_labels.parquet")

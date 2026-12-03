@@ -176,7 +176,7 @@ def test_build_feature_table_integration() -> None:
 
 
 def test_geometry_strict_bounds_and_near_collinear_float32_stability() -> None:
-    # WARN 3 regression: full-rank orthonormal matrices never exceed erank_norm == 1.0.
+    # Full-rank orthonormal matrices satisfy erank_norm <= 1.0.
     for k in (2, 14, 25, 50):
         geom = compute_local_geometry(np.eye(k, 384, dtype=np.float64), k=k)
         assert 0.0 <= geom["erank_norm"] <= 1.0
