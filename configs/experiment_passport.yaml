@@ -1,0 +1,160 @@
+project:
+  title: "Локальная геометрия эмбеддингов для прогнозирования ошибок семантического поиска на новых коллекциях"
+  seed: 42
+  top_k_retrieval: 100
+  geometry_k: 50
+  error_cutoff: 10
+  max_seq_length: 512
+  token_length_mode: "raw_text_no_special_tokens"
+
+collections:
+  scifact:
+    hf_dataset: "BeIR/scifact"
+    corpus_file: "corpus/corpus-00000-of-00001.parquet"
+    queries_file: "queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/scifact-qrels"
+    qrels_file: "test.tsv"
+    split: "test"
+    domain_family: "scientific_medical"
+    symmetry: "asymmetric"
+    task_description: "Поиск научных свидетельств"
+  nfcorpus:
+    hf_dataset: "BeIR/nfcorpus"
+    corpus_file: "corpus/corpus-00000-of-00001.parquet"
+    queries_file: "queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/nfcorpus-qrels"
+    qrels_file: "test.tsv"
+    split: "test"
+    domain_family: "scientific_medical"
+    symmetry: "asymmetric"
+    task_description: "Медицинская информация"
+  fiqa:
+    hf_dataset: "BeIR/fiqa"
+    corpus_file: "corpus/corpus-00000-of-00001.parquet"
+    queries_file: "queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/fiqa-qrels"
+    qrels_file: "test.tsv"
+    split: "test"
+    domain_family: "financial"
+    symmetry: "asymmetric"
+    task_description: "Финансовые вопросы"
+  arguana:
+    hf_dataset: "BeIR/arguana"
+    corpus_file: "corpus/corpus-00000-of-00001.parquet"
+    queries_file: "queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/arguana-qrels"
+    qrels_file: "test.tsv"
+    split: "test"
+    domain_family: "argument"
+    symmetry: "symmetric"
+    task_description: "Поиск контраргументов"
+  scidocs:
+    hf_dataset: "BeIR/scidocs"
+    corpus_file: "corpus/corpus-00000-of-00001.parquet"
+    queries_file: "queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/scidocs-qrels"
+    qrels_file: "test.tsv"
+    split: "test"
+    domain_family: "scientific_medical"
+    symmetry: "asymmetric"
+    task_description: "Научные документы"
+  cqadupstack_android:
+    hf_dataset: "BeIR/cqadupstack"
+    corpus_file: "android/corpus/corpus-00000-of-00001.parquet"
+    queries_file: "android/queries/queries-00000-of-00001.parquet"
+    hf_qrels: "BeIR/cqadupstack-qrels"
+    qrels_file: "android/test.tsv"
+    split: "test"
+    domain_family: "technical"
+    symmetry: "asymmetric"
+    task_description: "Технические вопросы (Android)"
+
+encoders:
+  e5_small_v2:
+    hf_name: "intfloat/e5-small-v2"
+    embedding_dim: 384
+    pooling: "mean"
+    max_length: 512
+    asymmetric_query_prefix: "query: "
+    asymmetric_doc_prefix: "passage: "
+    symmetric_query_prefix: "query: "
+    symmetric_doc_prefix: "query: "
+  bge_small_en_v1_5:
+    hf_name: "BAAI/bge-small-en-v1.5"
+    embedding_dim: 384
+    pooling: "cls"
+    max_length: 512
+    asymmetric_query_prefix: "Represent this sentence for searching relevant passages: "
+    asymmetric_doc_prefix: ""
+    symmetric_query_prefix: ""
+    symmetric_doc_prefix: ""
+
+features:
+  score_stats:
+    std_top10_ddof: 1
+    slope_ranks: "1..50"
+    percentile_method: "linear"
+  zero_covariance_tolerance: 1.0e-13
+  groups:
+    B1_max_score:
+      - s1
+    B1_gap_1_2:
+      - gap_1_2
+    B2:
+      - s1
+      - gap_1_2
+      - gap_1_10
+      - mean_top10
+      - std_top10
+      - slope_top50
+      - p90_minus_p10_top50
+      - query_token_len
+      - mean_doc_token_len_top50
+    B3:
+      - s1
+      - gap_1_2
+      - gap_1_10
+      - mean_top10
+      - std_top10
+      - slope_top50
+      - p90_minus_p10_top50
+      - query_token_len
+      - mean_doc_token_len_top50
+      - coherence
+    B4:
+      - s1
+      - gap_1_2
+      - gap_1_10
+      - mean_top10
+      - std_top10
+      - slope_top50
+      - p90_minus_p10_top50
+      - query_token_len
+      - mean_doc_token_len_top50
+      - coherence
+      - pairwise_sim_var
+      - erank_norm
+      - pc1_share
+    GEOM_ONLY:
+      - coherence
+      - pairwise_sim_var
+      - erank_norm
+      - pc1_share
+
+training_and_evaluation:
+  logistic_regression:
+    penalty: "l2"
+    solver: "lbfgs"
+    max_iter: 1000
+    c_grid: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+  collection_weighting: "equal_total_weight"
+  primary_metric: "auroc"
+  target_coverage: 0.9
+  calibration_bins: 10
+  bootstrap_samples: 10000
+  bootstrap_ci: 0.95
+  ndcg_gain_mode: "linear"
+  scientific_medical_holdout:
+    - scifact
+    - nfcorpus
+    - scidocs

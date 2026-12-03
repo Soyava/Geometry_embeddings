@@ -1,0 +1,22 @@
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data, cached models, and experiment outputs
+data/
+outputs/
+artifacts/
+.cache/
