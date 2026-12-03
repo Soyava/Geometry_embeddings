@@ -52,6 +52,7 @@ class ValidationReport:
     n_empty_titles: int
     n_empty_docs: int = 0
     n_empty_queries: int = 0
+    n_missing_qrel_docs: int = 0
 
 
 def merge_title_text(title: str | None, text: str | None) -> str:
@@ -156,7 +157,10 @@ def read_qrels_tsv(path: str | Path) -> dict[str, dict[str, float]]:
     return qrels
 
 
-def validate_collection(data: CollectionData) -> ValidationReport:
+def validate_collection(
+    data: CollectionData,
+    strict_corpus_links: bool = True,
+) -> ValidationReport:
     """Verify corpus/query non-emptiness and referential integrity of qrels (Section 3.4)."""
     if not data.corpus:
         raise ValueError(f"Collection {data.name!r} has an empty corpus")
@@ -180,17 +184,21 @@ def validate_collection(data: CollectionData) -> ValidationReport:
     n_pairs = 0
     n_positive = 0
     n_self = 0
+    n_missing_docs = 0
     for query_id, doc_scores in data.qrels.items():
         if query_id not in data.queries:
             raise ValueError(f"qrels references missing query_id {query_id!r} in collection {data.name!r}")
         for corpus_id, score in doc_scores.items():
-            if corpus_id not in data.corpus:
-                raise ValueError(
-                    f"qrels references missing corpus_id {corpus_id!r} for query {query_id!r} "
-                    f"in collection {data.name!r}"
-                )
             if not math.isfinite(score):
                 raise ValueError(f"Non-finite score for ({query_id!r}, {corpus_id!r})")
+            if corpus_id not in data.corpus:
+                n_missing_docs += 1
+                if strict_corpus_links:
+                    raise ValueError(
+                        f"qrels references missing corpus_id {corpus_id!r} for query {query_id!r} "
+                        f"in collection {data.name!r}"
+                    )
+                continue
             n_pairs += 1
             if score > 0:
                 n_positive += 1
@@ -208,6 +216,7 @@ def validate_collection(data: CollectionData) -> ValidationReport:
         n_empty_titles=n_empty_titles,
         n_empty_docs=n_empty_docs,
         n_empty_queries=n_empty_queries,
+        n_missing_qrel_docs=n_missing_docs,
     )
 
 
@@ -257,6 +266,7 @@ def load_collection_from_files(
     qrels_tsv: str | Path,
     dataset_revision: str | None = None,
     qrels_revision: str | None = None,
+    strict_corpus_links: bool = True,
 ) -> CollectionData:
     """Load and validate a collection from local BEIR parquet and TSV files."""
     corpus = read_corpus_parquet(corpus_parquet)
@@ -270,7 +280,7 @@ def load_collection_from_files(
         dataset_revision=dataset_revision,
         qrels_revision=qrels_revision,
     )
-    validate_collection(data)
+    validate_collection(data, strict_corpus_links=strict_corpus_links)
     return data
 
 
@@ -283,6 +293,7 @@ def download_and_load_collection(
     cache_dir: str | Path | None = None,
     dataset_revision: str | None = None,
     qrels_revision: str | None = None,
+    strict_corpus_links: bool = False,
 ) -> CollectionData:
     """Download BEIR parquet/TSV files from Hugging Face Hub and load a validated collection."""
     from huggingface_hub import HfApi, hf_hub_download
@@ -328,4 +339,5 @@ def download_and_load_collection(
         qrels_tsv=qrels_path,
         dataset_revision=ds_rev,
         qrels_revision=qrels_rev,
+        strict_corpus_links=strict_corpus_links,
     )

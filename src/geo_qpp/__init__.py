@@ -46,8 +46,25 @@ from geo_qpp.metrics import (
     compute_risk_coverage_curve,
     compute_spearman_neg_ndcg,
     paired_bootstrap_diff,
+    paired_bootstrap_suite,
+)
+from geo_qpp.pdqpp import build_pdqpp_grid_table, compute_pdqpp_score, pdqpp_column_name
+from geo_qpp.predictors import (
+    ConstantB0Predictor,
+    PDQPPTransferPredictor,
+    PredictorOutput,
+    RegularizedLogisticPredictor,
+    WeightedStandardizer,
+    compute_equal_collection_weights,
 )
 from geo_qpp.retrieval import RetrievalResult, exact_cosine_search
+from geo_qpp.transfer import (
+    DEFAULT_BOOTSTRAP_PAIRS,
+    PREDICTOR_ORDER,
+    build_transfer_folds,
+    evaluate_frozen_predictions,
+    run_transfer_prediction_fold,
+)
 
 __version__ = "0.1.0"
 
@@ -95,4 +112,19 @@ __all__ = [
     "compute_spearman_neg_ndcg",
     "compute_qpp_summary",
     "paired_bootstrap_diff",
+    "paired_bootstrap_suite",
+    "compute_pdqpp_score",
+    "pdqpp_column_name",
+    "build_pdqpp_grid_table",
+    "PredictorOutput",
+    "compute_equal_collection_weights",
+    "WeightedStandardizer",
+    "ConstantB0Predictor",
+    "RegularizedLogisticPredictor",
+    "PDQPPTransferPredictor",
+    "PREDICTOR_ORDER",
+    "DEFAULT_BOOTSTRAP_PAIRS",
+    "build_transfer_folds",
+    "run_transfer_prediction_fold",
+    "evaluate_frozen_predictions",
 ]

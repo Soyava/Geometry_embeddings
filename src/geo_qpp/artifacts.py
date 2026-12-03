@@ -130,7 +130,8 @@ def build_and_save_eval_labels(
         rel_docs = relevant_sets[qid]
 
         error_y = compute_error_label(retrieved_docs, rel_docs, cutoff=cutoff)
-        ndcg10 = compute_ndcg_at_k(retrieved_docs, data.qrels[qid], query_id=qid, k=cutoff)
+        in_corpus_qrels = {doc_id: score for doc_id, score in data.qrels[qid].items() if doc_id in data.corpus}
+        ndcg10 = compute_ndcg_at_k(retrieved_docs, in_corpus_qrels, query_id=qid, k=cutoff)
 
         best_rank = -1
         for rank_pos, doc_id in enumerate(retrieved_docs, start=1):

@@ -123,6 +123,11 @@ def test_validate_collection_catches_broken_qrels_links() -> None:
     bad_d = CollectionData(name="bad_d", corpus=corpus, queries=queries, qrels={"q1": {"missing_d": 1.0}})
     with pytest.raises(ValueError, match="missing corpus_id"):
         validate_collection(bad_d)
+    # Non-strict mode records missing corpus_id count and filter_evaluatable_queries excludes query cleanly.
+    rep = validate_collection(bad_d, strict_corpus_links=False)
+    assert rep.n_missing_qrel_docs == 1
+    valid_q, rel_s, n_excl = filter_evaluatable_queries(bad_d)
+    assert valid_q == [] and rel_s == {} and n_excl == 1
 
 
 def test_whitespace_id_stripping_and_qrels_bom_handling(tmp_path: Path) -> None:

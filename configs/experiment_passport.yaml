@@ -172,3 +172,8 @@ training_and_evaluation:
     - scifact
     - nfcorpus
     - scidocs
+  pdqpp:
+    k1_pivots: 5
+    k2_score_std_grid: [5, 10, 50, 100]
+    k3_top_docs_grid: [5, 10, 50, 100]
+    calibration_c_grid: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
