@@ -1,5 +1,15 @@
 """Local embedding geometry for query performance prediction on unseen collections."""
 
+from geo_qpp.artifacts import (
+    build_and_save_eval_labels,
+    load_embeddings_npz,
+    load_features_parquet,
+    load_retrieval_npz,
+    save_embeddings_npz,
+    save_features_parquet,
+    save_retrieval_artifacts,
+    sha256_file,
+)
 from geo_qpp.config import CollectionSpec, EncoderSpec, PassportConfig, load_passport
 from geo_qpp.data import (
     CollectionData,
@@ -7,6 +17,7 @@ from geo_qpp.data import (
     ValidationReport,
     download_and_load_collection,
     filter_evaluatable_queries,
+    get_split_queries,
     load_collection_from_files,
     merge_title_text,
     validate_collection,
@@ -42,6 +53,14 @@ __version__ = "0.1.0"
 
 __all__ = [
     "__version__",
+    "sha256_file",
+    "save_embeddings_npz",
+    "load_embeddings_npz",
+    "save_retrieval_artifacts",
+    "load_retrieval_npz",
+    "save_features_parquet",
+    "load_features_parquet",
+    "build_and_save_eval_labels",
     "CollectionSpec",
     "EncoderSpec",
     "PassportConfig",
@@ -51,6 +70,7 @@ __all__ = [
     "ValidationReport",
     "merge_title_text",
     "validate_collection",
+    "get_split_queries",
     "filter_evaluatable_queries",
     "load_collection_from_files",
     "download_and_load_collection",

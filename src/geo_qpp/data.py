@@ -211,6 +211,17 @@ def validate_collection(data: CollectionData) -> ValidationReport:
     )
 
 
+def get_split_queries(data: CollectionData) -> dict[str, str]:
+    """Return query texts for the split defined by qrels keys without exposing relevance grades.
+
+    In BEIR, `queries.parquet` holds all splits (train/dev/test), whereas `test.tsv` identifies
+    which query IDs belong to the test split. This helper exposes only `(query_id, query_text)`
+    for those split query IDs without filtering on `score > 0`, keeping target labels isolated
+    during retrieval and feature extraction (Section 5.1).
+    """
+    return {qid: data.queries[qid] for qid in sorted(data.qrels.keys())}
+
+
 def filter_evaluatable_queries(
     data: CollectionData,
 ) -> tuple[list[str], dict[str, set[str]], int]:
@@ -263,6 +274,10 @@ def load_collection_from_files(
     return data
 
 
+def _is_commit_sha(rev: str | None) -> bool:
+    return bool(rev is not None and len(rev) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in rev))
+
+
 def download_and_load_collection(
     spec: CollectionSpec,
     cache_dir: str | Path | None = None,
@@ -272,11 +287,17 @@ def download_and_load_collection(
     """Download BEIR parquet/TSV files from Hugging Face Hub and load a validated collection."""
     from huggingface_hub import HfApi, hf_hub_download
 
-    api = HfApi()
-    ds_info = api.dataset_info(spec.hf_dataset, revision=dataset_revision)
-    qrels_info = api.dataset_info(spec.hf_qrels, revision=qrels_revision)
-    ds_rev = ds_info.sha
-    qrels_rev = qrels_info.sha
+    ds_rev = dataset_revision if dataset_revision is not None else spec.dataset_revision
+    qrels_rev = qrels_revision if qrels_revision is not None else spec.qrels_revision
+
+    api: HfApi | None = None
+    if not _is_commit_sha(ds_rev):
+        api = HfApi()
+        ds_rev = api.dataset_info(spec.hf_dataset, revision=ds_rev).sha
+    if not _is_commit_sha(qrels_rev):
+        if api is None:
+            api = HfApi()
+        qrels_rev = api.dataset_info(spec.hf_qrels, revision=qrels_rev).sha
 
     cache_str = str(cache_dir) if cache_dir is not None else None
     corpus_path = hf_hub_download(

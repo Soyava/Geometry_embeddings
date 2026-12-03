@@ -120,14 +120,24 @@ class DenseEncoder:
         device: str | None = None,
         batch_size: int = 64,
         revision: str | None = None,
+        cache_dir: str | None = None,
     ) -> None:
         from transformers import AutoModel, AutoTokenizer
 
         self.spec = spec
         self.batch_size = batch_size
         self.device = select_device(device)
-        self.tokenizer = AutoTokenizer.from_pretrained(spec.hf_name, revision=revision)
-        self.model = AutoModel.from_pretrained(spec.hf_name, revision=revision)
+        self.revision = revision if revision is not None else spec.revision
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            spec.hf_name,
+            revision=self.revision,
+            cache_dir=cache_dir,
+        )
+        self.model = AutoModel.from_pretrained(
+            spec.hf_name,
+            revision=self.revision,
+            cache_dir=cache_dir,
+        )
         self.model.to(self.device)
         self.model.eval()
 
@@ -140,18 +150,24 @@ class DenseEncoder:
     ) -> tuple[np.ndarray, np.ndarray]:
         """Encode texts into unit-norm float32 embeddings and pre-truncation token counts."""
         token_lengths = count_tokens_pre_truncation(self.tokenizer, raw_texts)
-        if not raw_texts:
+        n_texts = len(raw_texts)
+        if n_texts == 0:
             return np.empty((0, self.spec.embedding_dim), dtype=np.float32), token_lengths
 
         formatted = [f"{prefix}{text}" for text in raw_texts] if prefix else list(raw_texts)
-        chunks: list[np.ndarray] = []
+        # Deterministic length-sorted batching cuts padding overhead while restoring exact input order.
+        sort_order = sorted(range(n_texts), key=lambda idx: (len(formatted[idx]), idx))
+        sorted_texts = [formatted[idx] for idx in sort_order]
 
-        iterator = range(0, len(formatted), self.batch_size)
+        embeddings = np.empty((n_texts, self.spec.embedding_dim), dtype=np.float32)
+
+        iterator = range(0, n_texts, self.batch_size)
         if show_progress:
             iterator = tqdm(iterator, desc=f"Encoding ({self.spec.name})")
 
         for start in iterator:
-            batch = formatted[start : start + self.batch_size]
+            end = min(start + self.batch_size, n_texts)
+            batch = sorted_texts[start:end]
             encoded = self.tokenizer(
                 batch,
                 padding=True,
@@ -163,14 +179,14 @@ class DenseEncoder:
             outputs = self.model(**encoded)
             pooled = pool_hidden_states(outputs.last_hidden_state, encoded["attention_mask"], self.spec.pooling)
             pooled_np = pooled.detach().cpu().numpy().astype(np.float32, copy=False)
-            chunks.append(l2_normalize(pooled_np))
+            normed = l2_normalize(pooled_np)
+            if normed.shape[1] != self.spec.embedding_dim:
+                raise ValueError(
+                    f"Unexpected embedding dimension {normed.shape[1]}; expected {self.spec.embedding_dim}"
+                )
+            batch_orig_indices = sort_order[start:end]
+            embeddings[batch_orig_indices] = normed
 
-        embeddings = np.concatenate(chunks, axis=0)
-        if embeddings.shape != (len(raw_texts), self.spec.embedding_dim):
-            raise ValueError(
-                f"Unexpected embedding matrix shape {embeddings.shape}; "
-                f"expected {(len(raw_texts), self.spec.embedding_dim)}"
-            )
         return embeddings, token_lengths
 
     def encode_queries(

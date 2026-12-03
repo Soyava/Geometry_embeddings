@@ -26,6 +26,8 @@ class CollectionSpec:
     domain_family: str
     symmetry: str
     task_description: str
+    dataset_revision: str | None = None
+    qrels_revision: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,7 @@ class EncoderSpec:
     asymmetric_doc_prefix: str
     symmetric_query_prefix: str
     symmetric_doc_prefix: str
+    revision: str | None = None
 
     def query_prefix(self, symmetry: str) -> str:
         """Return the query prefix for the given task symmetry."""
@@ -123,6 +126,12 @@ def load_passport(path: str | Path) -> PassportConfig:
             domain_family=str(cfg["domain_family"]),
             symmetry=symmetry,
             task_description=str(cfg["task_description"]),
+            dataset_revision=(
+                str(cfg["dataset_revision"]) if cfg.get("dataset_revision") is not None else None
+            ),
+            qrels_revision=(
+                str(cfg["qrels_revision"]) if cfg.get("qrels_revision") is not None else None
+            ),
         )
 
     encoders: dict[str, EncoderSpec] = {}
@@ -148,6 +157,7 @@ def load_passport(path: str | Path) -> PassportConfig:
             asymmetric_doc_prefix=str(cfg["asymmetric_doc_prefix"]),
             symmetric_query_prefix=str(cfg["symmetric_query_prefix"]),
             symmetric_doc_prefix=str(cfg["symmetric_doc_prefix"]),
+            revision=str(cfg["revision"]) if cfg.get("revision") is not None else None,
         )
 
     features_cfg = raw["features"]

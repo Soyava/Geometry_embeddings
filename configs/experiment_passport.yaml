@@ -10,9 +10,11 @@ project:
 collections:
   scifact:
     hf_dataset: "BeIR/scifact"
+    dataset_revision: "b3b5335604bf5ee3c4447671af975ea25143d4f5"
     corpus_file: "corpus/corpus-00000-of-00001.parquet"
     queries_file: "queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/scifact-qrels"
+    qrels_revision: "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029"
     qrels_file: "test.tsv"
     split: "test"
     domain_family: "scientific_medical"
@@ -20,9 +22,11 @@ collections:
     task_description: "Поиск научных свидетельств"
   nfcorpus:
     hf_dataset: "BeIR/nfcorpus"
+    dataset_revision: "b5026a0e96e8a7ac4f95f482a596389289d46269"
     corpus_file: "corpus/corpus-00000-of-00001.parquet"
     queries_file: "queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/nfcorpus-qrels"
+    qrels_revision: "a451b3b26d3ae1358f259c1a3a4dd61fcea35a65"
     qrels_file: "test.tsv"
     split: "test"
     domain_family: "scientific_medical"
@@ -30,9 +34,11 @@ collections:
     task_description: "Медицинская информация"
   fiqa:
     hf_dataset: "BeIR/fiqa"
+    dataset_revision: "979c07a7cb5ccc6ca009792241fa1250b98055dd"
     corpus_file: "corpus/corpus-00000-of-00001.parquet"
     queries_file: "queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/fiqa-qrels"
+    qrels_revision: "252958f2d646e22cab6d0c72dd3f0d5de6d0655a"
     qrels_file: "test.tsv"
     split: "test"
     domain_family: "financial"
@@ -40,9 +46,11 @@ collections:
     task_description: "Финансовые вопросы"
   arguana:
     hf_dataset: "BeIR/arguana"
+    dataset_revision: "9bcf8fc0320c4e3860e25b8b85fa205fcdd7078f"
     corpus_file: "corpus/corpus-00000-of-00001.parquet"
     queries_file: "queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/arguana-qrels"
+    qrels_revision: "ae5468c6f1c198109a8af5f0d4dc58bd18b6fea7"
     qrels_file: "test.tsv"
     split: "test"
     domain_family: "argument"
@@ -50,9 +58,11 @@ collections:
     task_description: "Поиск контраргументов"
   scidocs:
     hf_dataset: "BeIR/scidocs"
+    dataset_revision: "acebceec772628c6679d76d6cff30ad517d17f4e"
     corpus_file: "corpus/corpus-00000-of-00001.parquet"
     queries_file: "queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/scidocs-qrels"
+    qrels_revision: "735ea1048e37b1ebce14c6dc3d33a5edaf66d3dc"
     qrels_file: "test.tsv"
     split: "test"
     domain_family: "scientific_medical"
@@ -60,9 +70,11 @@ collections:
     task_description: "Научные документы"
   cqadupstack_android:
     hf_dataset: "BeIR/cqadupstack"
+    dataset_revision: "e84b7220ce5a4e6c49aeb568983b0ec5a7584c2c"
     corpus_file: "android/corpus/corpus-00000-of-00001.parquet"
     queries_file: "android/queries/queries-00000-of-00001.parquet"
     hf_qrels: "BeIR/cqadupstack-qrels"
+    qrels_revision: "13595a9f221256a9a21e91c8b0fed3563382b6a7"
     qrels_file: "android/test.tsv"
     split: "test"
     domain_family: "technical"
@@ -72,6 +84,7 @@ collections:
 encoders:
   e5_small_v2:
     hf_name: "intfloat/e5-small-v2"
+    revision: "ffb93f3bd4047442299a41ebb6fa998a38507c52"
     embedding_dim: 384
     pooling: "mean"
     max_length: 512
@@ -81,6 +94,7 @@ encoders:
     symmetric_doc_prefix: "query: "
   bge_small_en_v1_5:
     hf_name: "BAAI/bge-small-en-v1.5"
+    revision: "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
     embedding_dim: 384
     pooling: "cls"
     max_length: 512
