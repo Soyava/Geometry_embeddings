@@ -1,0 +1,86 @@
+{
+  "timestamp_utc": "2026-12-03T16:18:01.330955+00:00",
+  "reused_from_pilot": false,
+  "collection": "scidocs",
+  "encoder": "bge_small_en_v1_5",
+  "symmetry": "asymmetric",
+  "revisions": {
+    "dataset_repo": "BeIR/scidocs",
+    "dataset_revision": "acebceec772628c6679d76d6cff30ad517d17f4e",
+    "qrels_repo": "BeIR/scidocs-qrels",
+    "qrels_revision": "735ea1048e37b1ebce14c6dc3d33a5edaf66d3dc",
+    "encoder_repo": "BAAI/bge-small-en-v1.5",
+    "encoder_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  },
+  "validation": {
+    "n_documents": 25657,
+    "n_queries": 1000,
+    "n_qrel_queries": 1000,
+    "n_qrel_pairs": 29928,
+    "n_positive_qrel_pairs": 4928,
+    "n_self_qrel_pairs": 0,
+    "n_empty_titles": 0,
+    "n_empty_docs": 0,
+    "n_empty_queries": 0,
+    "n_missing_qrel_docs": 0
+  },
+  "timings_sec": {
+    "encode_corpus": 153.863,
+    "encode_queries": 0.752,
+    "exact_retrieval_top100": 0.3099,
+    "feature_extraction_top50": 0.5214,
+    "pdqpp_grid": 0.1399
+  },
+  "norm_checks": {
+    "max_doc_norm_err": 1.711813124583017e-08,
+    "max_query_norm_err": 1.2559189688232664e-08
+  },
+  "retrieval_checks": {
+    "n_dup_queries": 0,
+    "n_self_matches": 0,
+    "n_non_monotonic": 0
+  },
+  "geometry_identities": {
+    "n_passed": 1000,
+    "n_total": 1000,
+    "max_coherence_identity_err": 8.00085553365193e-11,
+    "max_trace_identity_err": 3.920406888013872e-09
+  },
+  "n_excluded_empty_rq": 0,
+  "retrieval_quality": {
+    "n_queries": 1000,
+    "n_errors": 400,
+    "error_rate": 0.4,
+    "mean_ndcg_at_10": 0.205177852794218
+  },
+  "artifact_files": {
+    "corpus_embeddings.npz": {
+      "size_kb": 42595.38,
+      "sha256": "b5c5b609d5c823e4d3453597ec6307bf9c4504fb7b7cfe58dc2eb3d45b42ec48"
+    },
+    "query_embeddings.npz": {
+      "size_kb": 1660.91,
+      "sha256": "c1adf764dfbd27c8ddf047e549dee81fd249fe2db01b54891939f26b6ec223c5"
+    },
+    "retrieval_top100.npz": {
+      "size_kb": 16954.12,
+      "sha256": "8e9b4493372c00a13fb8f55c3f9e0e57235d51563343f8039e4686be7f025879"
+    },
+    "retrieval_top100.parquet": {
+      "size_kb": 1644.71,
+      "sha256": "7982ed147fce9c3bcff59896145ca84e62b775e6ac755658be840523ddd9137d"
+    },
+    "features_top50.parquet": {
+      "size_kb": 172.38,
+      "sha256": "48508ebd33b088839d18a42608fc1ea084261547850dea1706a6bd270e78e583"
+    },
+    "pdqpp_grid.parquet": {
+      "size_kb": 197.7,
+      "sha256": "2733ff601f0b1de741a01af8140062b33bf57779b14586855f9e380998d5cda8"
+    },
+    "eval_labels.parquet": {
+      "size_kb": 47.45,
+      "sha256": "08df6fe83c190455ad7ae3d015072e879c698c92d6eca75cba456e79c857d83b"
+    }
+  }
+}

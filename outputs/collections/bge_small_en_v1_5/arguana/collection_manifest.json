@@ -1,0 +1,86 @@
+{
+  "timestamp_utc": "2026-12-03T16:15:25.141589+00:00",
+  "reused_from_pilot": false,
+  "collection": "arguana",
+  "encoder": "bge_small_en_v1_5",
+  "symmetry": "symmetric",
+  "revisions": {
+    "dataset_repo": "BeIR/arguana",
+    "dataset_revision": "9bcf8fc0320c4e3860e25b8b85fa205fcdd7078f",
+    "qrels_repo": "BeIR/arguana-qrels",
+    "qrels_revision": "ae5468c6f1c198109a8af5f0d4dc58bd18b6fea7",
+    "encoder_repo": "BAAI/bge-small-en-v1.5",
+    "encoder_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+  },
+  "validation": {
+    "n_documents": 8674,
+    "n_queries": 1406,
+    "n_qrel_queries": 1406,
+    "n_qrel_pairs": 1401,
+    "n_positive_qrel_pairs": 1401,
+    "n_self_qrel_pairs": 0,
+    "n_empty_titles": 5975,
+    "n_empty_docs": 0,
+    "n_empty_queries": 0,
+    "n_missing_qrel_docs": 5
+  },
+  "timings_sec": {
+    "encode_corpus": 40.561,
+    "encode_queries": 7.652,
+    "exact_retrieval_top100": 0.1456,
+    "feature_extraction_top50": 0.8278,
+    "pdqpp_grid": 0.1599
+  },
+  "norm_checks": {
+    "max_doc_norm_err": 1.9362750958151764e-08,
+    "max_query_norm_err": 1.5019741117505703e-08
+  },
+  "retrieval_checks": {
+    "n_dup_queries": 0,
+    "n_self_matches": 0,
+    "n_non_monotonic": 0
+  },
+  "geometry_identities": {
+    "n_passed": 1406,
+    "n_total": 1406,
+    "max_coherence_identity_err": 1.0292300345327021e-10,
+    "max_trace_identity_err": 5.0432192866267656e-09
+  },
+  "n_excluded_empty_rq": 5,
+  "retrieval_quality": {
+    "n_queries": 1401,
+    "n_errors": 200,
+    "error_rate": 0.14275517487508924,
+    "mean_ndcg_at_10": 0.5995928686746232
+  },
+  "artifact_files": {
+    "corpus_embeddings.npz": {
+      "size_kb": 14638.13,
+      "sha256": "e10f8c099b707956e50d4aa3e1272e261f732061d3b50ef99016e244828aba0b"
+    },
+    "query_embeddings.npz": {
+      "size_kb": 2340.42,
+      "sha256": "598a78f9b5d817885cc2a8748bd1bdc004758f301ce765c66829770eaba3e9af"
+    },
+    "retrieval_top100.npz": {
+      "size_kb": 27687.11,
+      "sha256": "4948ef98582185da5e1394540610378a8f9b74674d3185fc395bc8df97c78e92"
+    },
+    "retrieval_top100.parquet": {
+      "size_kb": 1110.15,
+      "sha256": "19b287ffbf6df47566c68e7bd8124ce5e26798f6254030fd531c803cddc90852"
+    },
+    "features_top50.parquet": {
+      "size_kb": 197.27,
+      "sha256": "86331c92e5f7cd2b303784814d39f5d0560fd0ea306eadfc13a02f1da2df4b30"
+    },
+    "pdqpp_grid.parquet": {
+      "size_kb": 230.5,
+      "sha256": "800eaf874184e1bf720cfc13dfbe75b4460c649adbd1f32044cf8f3484917586"
+    },
+    "eval_labels.parquet": {
+      "size_kb": 17.3,
+      "sha256": "4f2fed8dc479e4a02cf70e4229bc8b4a36bb11b824bdb6c8d922324905942bb5"
+    }
+  }
+}
