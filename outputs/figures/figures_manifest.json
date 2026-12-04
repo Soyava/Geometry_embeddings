@@ -1,0 +1,127 @@
+{
+  "primary_font": "CMU Serif",
+  "pdf_fonttype": 3,
+  "n_figures": 5,
+  "figures": [
+    {
+      "stem": "fig_delta_auroc_forest",
+      "pdf": {
+        "path": "outputs/figures/fig_delta_auroc_forest.pdf",
+        "bytes": 65074,
+        "sha256": "4eec6ff1df43bbffeaa0dea79c4c109e2f2933c208c54b82ad1844bbabfbe368"
+      },
+      "png": {
+        "path": "outputs/figures/fig_delta_auroc_forest.png",
+        "bytes": 354418,
+        "sha256": "7436c3ca2382e501add52c54b09c0cb0e199a650e948c3420bd3f13444cdc852",
+        "dpi": 300
+      },
+      "metric": "delta_auroc_b4_minus_b3",
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_predictors_auroc",
+      "pdf": {
+        "path": "outputs/figures/fig_predictors_auroc.pdf",
+        "bytes": 63784,
+        "sha256": "06d63e9ae9b29ebc48a2f7132ec599ed52a6a4c4a5acfa35cc02bc150c482f9f"
+      },
+      "png": {
+        "path": "outputs/figures/fig_predictors_auroc.png",
+        "bytes": 279437,
+        "sha256": "ecf29345a4457be4ad557fdf0bb9d92af9f67ace60ab7f7bea2bd27ed4cb5558",
+        "dpi": 300
+      },
+      "metric": "auroc",
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_predictors_risk09",
+      "pdf": {
+        "path": "outputs/figures/fig_predictors_risk09.pdf",
+        "bytes": 75882,
+        "sha256": "26191c442a2c026ed46729766dd4f897583ab0df9b3ece65e25f6dd78052af54"
+      },
+      "png": {
+        "path": "outputs/figures/fig_predictors_risk09.png",
+        "bytes": 389390,
+        "sha256": "3474e7bde9bcbd65d7fd3d10b8beb722bdc77f3a7352f33d4f2a5dca81572fe5",
+        "dpi": 300
+      },
+      "metric": "risk_at_coverage_0_9",
+      "actual_coverage": {
+        "scifact": 0.9,
+        "nfcorpus": 0.9009287925696594,
+        "fiqa": 0.9012345679012346,
+        "arguana": 0.9000713775874375,
+        "scidocs": 0.9,
+        "cqadupstack_android": 0.9012875536480687,
+        "__macro__": 0.9005870486177333
+      },
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_reliability_diagrams",
+      "pdf": {
+        "path": "outputs/figures/fig_reliability_diagrams.pdf",
+        "bytes": 95977,
+        "sha256": "cd4f8a58a0cb62e1ce067078fc58f22988a4292cf20fde8a090affc484fe6742"
+      },
+      "png": {
+        "path": "outputs/figures/fig_reliability_diagrams.png",
+        "bytes": 1159409,
+        "sha256": "c46227c0820f7d75cb810f0ade0bc9394d96338662e7f7fb817c6a68d62e0f2d",
+        "dpi": 300
+      },
+      "metric": "reliability_diagram",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ],
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_risk_coverage_curves",
+      "pdf": {
+        "path": "outputs/figures/fig_risk_coverage_curves.pdf",
+        "bytes": 220777,
+        "sha256": "30f6949402975ded1d3c5aea417d352d6e8760557f7c123da35d9b2049366151"
+      },
+      "png": {
+        "path": "outputs/figures/fig_risk_coverage_curves.png",
+        "bytes": 1466849,
+        "sha256": "80312105b9bbaa8a160b3f0f5dd30ecc5ed9146a2578efc9af645ce7119818d7",
+        "dpi": 300
+      },
+      "metric": "risk_coverage_curves",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ],
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    }
+  ]
+}
