@@ -78,8 +78,8 @@ LATEX_SYMBOLS = [
     (r"\lceil", "⌈"),
     (r"\rceil", "⌉"),
     (r"\ldots", "…"),
-    (r"\{", "{"),
-    (r"\}", "}"),
+    (r"\{", "\ue001"),
+    (r"\}", "\ue002"),
     (r"\|", "‖"),
     (r"\,", "\u2009"),
     (r"{,}", ","),
@@ -166,6 +166,8 @@ def _append_math_runs(
     text = expr.strip()
     for src, dst in LATEX_SYMBOLS:
         text = text.replace(src, dst)
+    text = re.sub(r"⌈\s+", "⌈", text)
+    text = re.sub(r"\s+⌉", "⌉", text)
     text = re.sub(r"\\mathrm\{([^{}]+)\}", r"\1", text)
     text = re.sub(r"\\text\{([^{}]+)\}", r"\1", text)
     text = text.replace("-", "−")
@@ -173,9 +175,14 @@ def _append_math_runs(
     i = 0
     buf: list[str] = []
 
+    def restore_braces(s: str) -> str:
+        return s.replace("\ue001", "{").replace("\ue002", "}")
+
     def flush_buf() -> None:
         if buf:
-            parent.append(_make_run("".join(buf), size_half_pt=size_half_pt, bold=bold))
+            parent.append(
+                _make_run(restore_braces("".join(buf)), size_half_pt=size_half_pt, bold=bold)
+            )
             buf.clear()
 
     while i < len(text):
@@ -195,7 +202,12 @@ def _append_math_runs(
                 sub_txt = text[i + 1]
                 i += 2
             parent.append(
-                _make_run(sub_txt, size_half_pt=size_half_pt, bold=bold, vert_align=align)
+                _make_run(
+                    restore_braces(sub_txt),
+                    size_half_pt=size_half_pt,
+                    bold=bold,
+                    vert_align=align,
+                )
             )
         elif ch in ("{", "}"):
             i += 1
@@ -250,7 +262,8 @@ def append_rich_runs(
                 _make_run(tok[1:-1], size_half_pt=size_half_pt, bold=base_bold, italic=True)
             )
         elif tok.startswith("`") and tok.endswith("`"):
-            p_el.append(_make_run(tok[1:-1], size_half_pt=size_half_pt, bold=base_bold))
+            code_txt = re.sub(r"(?<=\d) (?=\d)", "\u00a0", tok[1:-1])
+            p_el.append(_make_run(code_txt, size_half_pt=size_half_pt, bold=base_bold))
         elif tok.startswith("$") and tok.endswith("$"):
             _append_math_runs(p_el, tok[1:-1], size_half_pt=size_half_pt, bold=base_bold)
         elif tok.startswith("[") and tok.endswith("]"):
@@ -528,11 +541,27 @@ def make_figure_p(doc: Document, img_path: Path) -> OxmlElement:
         cy = MAX_FIG_HEIGHT_EMU
         cx = int(round(cy / aspect))
 
+    next_id = getattr(doc, "_next_drawing_id", None)
+    if next_id is None:
+        existing_ids = [
+            int(v)
+            for el in doc.element.iter()
+            if el.tag.endswith("}docPr") and (v := el.get("id", "")).isdigit()
+        ]
+        next_id = max(existing_ids, default=1) + 1
+    setattr(doc, "_next_drawing_id", next_id + 1)
+
     tmp_p = doc.add_paragraph()
     run = tmp_p.add_run()
     run.add_picture(str(img_path), width=Emu(cx), height=Emu(cy))
     p_el = tmp_p._p
     p_el.getparent().remove(p_el)
+
+    for el in p_el.iter():
+        if el.tag.endswith("}docPr") or el.tag.endswith("}cNvPr"):
+            el.set("id", str(next_id))
+            if el.tag.endswith("}docPr"):
+                el.set("name", f"Picture {next_id}")
 
     ppr = OxmlElement("w:pPr")
     ppr.append(OxmlElement("w:keepNext"))

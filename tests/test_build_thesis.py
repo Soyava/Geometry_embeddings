@@ -37,6 +37,11 @@ def test_build_thesis_docx_preserves_root_files_and_clean_markup(tmp_path: Path)
             for b in root.findall(f".//{W_NS}bookmarkStart")
             if b.attrib.get(f"{W_NS}name")
         }
+        docpr_ids = [
+            el.attrib.get("id")
+            for el in root.iter()
+            if el.tag.endswith("}docPr")
+        ]
 
     assert btd.TITLE_UDC in full_text
     assert btd.TITLE_STUDENT_LINE2 in full_text
@@ -46,6 +51,14 @@ def test_build_thesis_docx_preserves_root_files_and_clean_markup(tmp_path: Path)
     assert "Заключение" in full_text
     assert "$" not in full_text, "Unconverted LaTeX dollar sign found in DOCX"
     assert "\\mathrm" not in full_text and "\\Delta" not in full_text
+    assert "10^{-" not in full_text and "^{" not in full_text and "_{" not in full_text
+    assert "\ue001" not in full_text and "\ue002" not in full_text
+    assert "{−1; +1}" in full_text
+    assert "{5; 10; 50; 100}" in full_text
+    assert "{0,01; 0,1; 1; 100}" in full_text
+    assert "4\u00a0371" in full_text
+    assert "⌈0,9N⌉" in full_text
+    assert len(docpr_ids) >= 6 and len(docpr_ids) == len(set(docpr_ids))
     assert {"sec_6", "sec_7", "conclusion", "references"}.issubset(bookmarks)
     assert anchors.issubset(bookmarks), f"Broken internal anchors: {anchors - bookmarks}"
 
