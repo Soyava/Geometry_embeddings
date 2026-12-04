@@ -22,3 +22,25 @@ artifacts/
 outputs/**/*.npz
 outputs/**/retrieval_top100.parquet
 outputs/**/_repro_check/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Generated thesis and defense binaries
+outputs/thesis/*.docx
+outputs/thesis/*.pdf
+outputs/thesis/_build/
+docs/defense/*.pdf
