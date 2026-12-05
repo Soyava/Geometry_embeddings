@@ -42,10 +42,33 @@ def test_build_thesis_docx_preserves_root_files_and_clean_markup(tmp_path: Path)
             for el in root.iter()
             if el.tag.endswith("}docPr")
         ]
+        body = root.find(f"{W_NS}body")
+        assert body is not None
+        title_els = []
+        for el in list(body):
+            if el.find(f".//{W_NS}sectPr") is not None:
+                break
+            title_els.append(el)
+        title_text = "".join(t.text or "" for el in title_els for t in el.findall(f".//{W_NS}t"))
+        title_underlines = [u for el in title_els for u in el.findall(f".//{W_NS}u")]
+        right_aligned_texts = [
+            "".join(t.text or "" for t in el.findall(f".//{W_NS}t"))
+            for el in title_els
+            if (jc := el.find(f".//{W_NS}jc")) is not None and jc.attrib.get(f"{W_NS}val") == "right"
+        ]
 
-    assert btd.TITLE_UDC in full_text
-    assert btd.TITLE_STUDENT_LINE2 in full_text
-    assert btd.TITLE_SUPERVISOR_LINE3 in full_text
+    assert "_" not in title_text, "Title page must not contain underscore lines"
+    assert len(title_underlines) == 0, "Title page must not contain underline elements"
+    assert btd.TITLE_UDC in title_text
+    assert btd.TITLE_PROGRAM_HEADER in title_text and btd.TITLE_PROGRAM in title_text
+    for line in btd.TITLE_STUDENT_LINES:
+        assert line in title_text
+    for line in btd.TITLE_SUPERVISOR_LINES:
+        assert line in title_text
+    assert btd.TITLE_ACADEMIC_YEAR in title_text
+    assert btd.TITLE_CITY_YEAR in title_text
+    assert any("Елисеев Павел Алексеевич" in txt for txt in right_aligned_texts)
+    assert any("Андреева Дарья Александровна" in txt for txt in right_aligned_texts)
     assert "6 Программная реализация эксперимента" in full_text
     assert "7 Результаты экспериментов и их обсуждение" in full_text
     assert "Заключение" in full_text
@@ -58,7 +81,7 @@ def test_build_thesis_docx_preserves_root_files_and_clean_markup(tmp_path: Path)
     assert "{0,01; 0,1; 1; 100}" in full_text
     assert "4\u00a0371" in full_text
     assert "⌈0,9N⌉" in full_text
-    assert len(docpr_ids) >= 6 and len(docpr_ids) == len(set(docpr_ids))
+    assert len(docpr_ids) == 14 and len(docpr_ids) == len(set(docpr_ids))
     assert {"sec_6", "sec_7", "conclusion", "references"}.issubset(bookmarks)
     assert anchors.issubset(bookmarks), f"Broken internal anchors: {anchors - bookmarks}"
 

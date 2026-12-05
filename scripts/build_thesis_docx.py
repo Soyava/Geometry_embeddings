@@ -23,24 +23,32 @@ from pypdf import PdfReader
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE_DOCX = PROJECT_ROOT / "Курсовая_геометрия_эмбеддингов.docx"
+TEMPLATE_DOCX = PROJECT_ROOT / "templates" / "Курсовая_шаблон_главы_1_5.docx"
 DEFAULT_CHAPTERS_DIR = PROJECT_ROOT / "docs" / "chapters"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs" / "thesis"
 OUTPUT_BASENAME = "Курсовая_геометрия_эмбеддингов_полная"
+ROOT_BASENAME = "Курсовая_геометрия_эмбеддингов"
 
 PROTECTED_ROOT_SHA256 = {
-    "Курсовая_геометрия_эмбеддингов.docx": "1056233ebfdef1f70b0094d87030c875d0dfcef407c2f09f7253f8f70a245f4f",
-    "Курсовая_геометрия_эмбеддингов.pdf": "326ecbca6338eaf531028c25dec7168a63a8d8c9534048dbd2b30a7490710e02",
+    "templates/Курсовая_шаблон_главы_1_5.docx": "1056233ebfdef1f70b0094d87030c875d0dfcef407c2f09f7253f8f70a245f4f",
     "План_дальнейшей_работы.docx": "f9b5f7c951b59e19ebd66c98de39c56d63c237d082c8332569065d8b1ecd67ab",
 }
 
 TITLE_UDC = "УДК 004.89:004.912"
+TITLE_PROGRAM_HEADER = "Образовательная программа"
 TITLE_PROGRAM = "«Прикладная математика и информатика»"
-TITLE_STUDENT_LINE1 = "Выполнил студент группы БПМИ 2411, 3 курса"
-TITLE_STUDENT_LINE2 = "Елисеев Павел Алексеевич"
-TITLE_SUPERVISOR_LINE1 = "Руководитель:"
-TITLE_SUPERVISOR_LINE2 = "преподаватель ФКН НИУ ВШЭ"
-TITLE_SUPERVISOR_LINE3 = "Андреева Дарья Александровна"
+TITLE_STUDENT_LINES = (
+    "Выполнил студент 3 курса",
+    "группы БПМИ 2411",
+    "Елисеев Павел Алексеевич",
+)
+TITLE_SUPERVISOR_LINES = (
+    "Руководитель:",
+    "преподаватель ФКН НИУ ВШЭ",
+    "Андреева Дарья Александровна",
+)
+TITLE_ACADEMIC_YEAR = "Учебный год 2026/27"
+TITLE_CITY_YEAR = "Москва, 2026"
 
 TEXT_WIDTH_DXA = 9355
 MAX_FIG_WIDTH_EMU = 5940000
@@ -716,32 +724,108 @@ def parse_markdown_to_elements(
     return elements, headings
 
 
+def _make_title_lines_p(
+    segments: list[tuple[str, int, bool]],
+    jc: str,
+    line_dxa: int,
+    after_dxa: int,
+    before_dxa: int = 0,
+) -> OxmlElement:
+    """Create a clean Title Page paragraph (no underlines, explicit alignment and line breaks)."""
+    p = OxmlElement("w:p")
+    ppr = OxmlElement("w:pPr")
+    sp = OxmlElement("w:spacing")
+    if before_dxa > 0:
+        sp.set(qn("w:before"), str(before_dxa))
+    sp.set(qn("w:after"), str(after_dxa))
+    sp.set(qn("w:line"), str(line_dxa))
+    sp.set(qn("w:lineRule"), "exact")
+    ppr.append(sp)
+    ind = OxmlElement("w:ind")
+    ind.set(qn("w:firstLine"), "0")
+    ind.set(qn("w:left"), "0")
+    ppr.append(ind)
+    jc_el = OxmlElement("w:jc")
+    jc_el.set(qn("w:val"), jc)
+    ppr.append(jc_el)
+    p.append(ppr)
+
+    for idx, (text, sz_half_pt, bold) in enumerate(segments):
+        r = _make_run(text, size_half_pt=sz_half_pt, bold=bold)
+        if idx < len(segments) - 1:
+            r.append(OxmlElement("w:br"))
+        p.append(r)
+    return p
+
+
 def _update_title_page(body: OxmlElement) -> None:
-    """Fill UDC, educational program, student, and supervisor fields on the Title Page."""
+    """Rebuild the Title Page matching the student's example coursework with UDC and zero underlines."""
     children = list(body)
+    sect_idx = None
+    for idx, el in enumerate(children):
+        if el.find(f".//{{{W_NS}}}sectPr") is not None:
+            sect_idx = idx
+            break
+    if sect_idx is None:
+        raise RuntimeError("Could not locate Title Page section break (w:sectPr) in template DOCX")
 
-    # child[0]: UDC
-    t0 = children[0].find(f".//{{{W_NS}}}t")
-    assert t0 is not None and "УДК" in (t0.text or "")
-    t0.text = TITLE_UDC
+    for old_el in children[:sect_idx]:
+        body.remove(old_el)
 
-    # child[3]: program line
-    t3 = children[3].find(f".//{{{W_NS}}}t")
-    assert t3 is not None and "____" in (t3.text or "")
-    t3.text = TITLE_PROGRAM
-
-    # child[7]: student block (two <w:t> elements separated by <w:br/>)
-    t7_list = children[7].findall(f".//{{{W_NS}}}t")
-    assert len(t7_list) == 2 and "Выполнил" in (t7_list[0].text or "")
-    t7_list[0].text = TITLE_STUDENT_LINE1
-    t7_list[1].text = TITLE_STUDENT_LINE2
-
-    # child[8]: supervisor block (three <w:t> elements separated by <w:br/>)
-    t8_list = children[8].findall(f".//{{{W_NS}}}t")
-    assert len(t8_list) == 3 and "Руководитель" in (t8_list[0].text or "")
-    t8_list[0].text = TITLE_SUPERVISOR_LINE1
-    t8_list[1].text = TITLE_SUPERVISOR_LINE2
-    t8_list[2].text = TITLE_SUPERVISOR_LINE3
+    title_paras = [
+        _make_title_lines_p([(TITLE_UDC, 24, False)], jc="right", line_dxa=320, after_dxa=140),
+        _make_title_lines_p(
+            [
+                ("Федеральное государственное автономное образовательное", 24, False),
+                ("учреждение высшего образования", 24, False),
+                ("Национальный исследовательский университет", 26, True),
+                ("«Высшая школа экономики»", 26, True),
+            ],
+            jc="center",
+            line_dxa=340,
+            after_dxa=200,
+        ),
+        _make_title_lines_p(
+            [
+                ("Факультет компьютерных наук", 26, False),
+                (TITLE_PROGRAM_HEADER, 26, False),
+                (TITLE_PROGRAM, 26, False),
+            ],
+            jc="center",
+            line_dxa=340,
+            after_dxa=1360,
+        ),
+        _make_title_lines_p([("КУРСОВАЯ РАБОТА", 30, True)], jc="center", line_dxa=440, after_dxa=100),
+        _make_title_lines_p(
+            [("Исследовательский проект на тему", 28, True)], jc="center", line_dxa=420, after_dxa=80
+        ),
+        _make_title_lines_p(
+            [
+                ("«Локальная геометрия эмбеддингов", 32, True),
+                ("для прогнозирования ошибок семантического", 32, True),
+                ("поиска на новых коллекциях»", 32, True),
+            ],
+            jc="center",
+            line_dxa=460,
+            after_dxa=1040,
+        ),
+        _make_title_lines_p(
+            [(line, 26, False) for line in TITLE_STUDENT_LINES],
+            jc="right",
+            line_dxa=340,
+            after_dxa=260,
+        ),
+        _make_title_lines_p(
+            [(line, 26, False) for line in TITLE_SUPERVISOR_LINES],
+            jc="right",
+            line_dxa=340,
+            after_dxa=1160,
+        ),
+        _make_title_lines_p([(TITLE_ACADEMIC_YEAR, 26, False)], jc="center", line_dxa=340, after_dxa=640),
+        _make_title_lines_p([(TITLE_CITY_YEAR, 26, False)], jc="center", line_dxa=340, after_dxa=0),
+    ]
+    for offset, para in enumerate(title_paras):
+        body.insert(offset, para)
 
 
 def _update_abstract(body: OxmlElement, abstract_md: str) -> None:
@@ -946,9 +1030,12 @@ def extract_heading_pages_from_pdf(
     checks = {
         "total_pdf_pages": len(pages_text),
         "title_page_has_udc": TITLE_UDC in page1,
-        "title_page_has_student": TITLE_STUDENT_LINE2 in page1,
-        "title_page_has_supervisor": TITLE_SUPERVISOR_LINE3 in page1,
-        "title_page_has_moscow": "Москва 2026" in page1,
+        "title_page_has_program": TITLE_PROGRAM_HEADER in page1 and TITLE_PROGRAM in page1,
+        "title_page_has_student": all(s in page1 for s in TITLE_STUDENT_LINES),
+        "title_page_has_supervisor": all(s in page1 for s in TITLE_SUPERVISOR_LINES),
+        "title_page_has_academic_year": TITLE_ACADEMIC_YEAR in page1,
+        "title_page_has_moscow": TITLE_CITY_YEAR in page1,
+        "title_page_no_underscores": "_" not in page1,
         "abstract_on_page_2": "Аннотация" in page2 and "Ключевые слова:" in page2,
         "toc_starts_on_page_3": "Содержание" in page3,
     }
@@ -1005,6 +1092,7 @@ def build_complete_thesis(
     chapters_dir: Path = DEFAULT_CHAPTERS_DIR,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
     export_pdf: bool = True,
+    sync_root: bool | None = None,
 ) -> dict[str, Any]:
     """Assemble full thesis DOCX (and optionally two-pass PDF with verified TOC)."""
     verify_protected_root_files()
@@ -1079,9 +1167,12 @@ def build_complete_thesis(
 
         required_true = (
             "title_page_has_udc",
+            "title_page_has_program",
             "title_page_has_student",
             "title_page_has_supervisor",
+            "title_page_has_academic_year",
             "title_page_has_moscow",
+            "title_page_no_underscores",
             "abstract_on_page_2",
             "toc_starts_on_page_3",
         )
@@ -1094,6 +1185,18 @@ def build_complete_thesis(
         report["toc_page_map"] = page_map_pass2
         report["docx_bytes"] = out_docx.stat().st_size
         report["pdf_bytes"] = out_pdf.stat().st_size
+
+    should_sync_root = (
+        output_dir.resolve() == DEFAULT_OUTPUT_DIR.resolve() if sync_root is None else sync_root
+    )
+    if should_sync_root:
+        root_docx = PROJECT_ROOT / f"{ROOT_BASENAME}.docx"
+        shutil.copy2(out_docx, root_docx)
+        report["root_docx_path"] = str(root_docx)
+        if export_pdf:
+            root_pdf = PROJECT_ROOT / f"{ROOT_BASENAME}.pdf"
+            shutil.copy2(out_pdf, root_pdf)
+            report["root_pdf_path"] = str(root_pdf)
 
     verify_protected_root_files()
     return report

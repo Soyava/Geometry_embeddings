@@ -26,8 +26,7 @@ COLLECTIONS_DIR = PROJECT_ROOT / "outputs" / "collections"
 TRANSFER_DIR = PROJECT_ROOT / "outputs" / "transfer"
 
 PROTECTED_ROOT_SHA256 = {
-    "Курсовая_геометрия_эмбеддингов.docx": "1056233ebfdef1f70b0094d87030c875d0dfcef407c2f09f7253f8f70a245f4f",
-    "Курсовая_геометрия_эмбеддингов.pdf": "326ecbca6338eaf531028c25dec7168a63a8d8c9534048dbd2b30a7490710e02",
+    "templates/Курсовая_шаблон_главы_1_5.docx": "1056233ebfdef1f70b0094d87030c875d0dfcef407c2f09f7253f8f70a245f4f",
     "План_дальнейшей_работы.docx": "f9b5f7c951b59e19ebd66c98de39c56d63c237d082c8332569065d8b1ecd67ab",
 }
 
