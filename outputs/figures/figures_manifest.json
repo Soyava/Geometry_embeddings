@@ -1,19 +1,111 @@
 {
   "primary_font": "CMU Serif",
   "pdf_fonttype": 3,
-  "n_figures": 5,
+  "n_figures": 13,
   "figures": [
+    {
+      "stem": "fig_corpus_scale_and_timing",
+      "pdf": {
+        "path": "outputs/figures/fig_corpus_scale_and_timing.pdf",
+        "bytes": 60777,
+        "sha256": "2b40d19e9c7226a0b8e880a21d9cb12f37af70a14eaed2c0ccf3f37b708edffb"
+      },
+      "png": {
+        "path": "outputs/figures/fig_corpus_scale_and_timing.png",
+        "bytes": 383017,
+        "sha256": "ee76664571ba1100770bc66f8b1db7e134c841bc097f954cbd784a019ff64a2a",
+        "dpi": 300
+      },
+      "metric": "corpus_scale_and_timing",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
+    {
+      "stem": "fig_algebraic_identities_and_geometry_space",
+      "pdf": {
+        "path": "outputs/figures/fig_algebraic_identities_and_geometry_space.pdf",
+        "bytes": 91683,
+        "sha256": "d9200a68eb752f98e66ef3cea65683f94b3f83a67dfae1a0653b59fee9eb12de"
+      },
+      "png": {
+        "path": "outputs/figures/fig_algebraic_identities_and_geometry_space.png",
+        "bytes": 388222,
+        "sha256": "79ed79320c4df8410f6508ddc292d4770023b2c424d771eb1cbfd441d1d6ad0d",
+        "dpi": 300
+      },
+      "metric": "algebraic_identities_and_geometry_space",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
+    {
+      "stem": "fig_retrieval_baseline_profile",
+      "pdf": {
+        "path": "outputs/figures/fig_retrieval_baseline_profile.pdf",
+        "bytes": 62491,
+        "sha256": "2e456e567437678ad3743239e76b55cc5b1ac51f8c255cd34999ae0da95551ae"
+      },
+      "png": {
+        "path": "outputs/figures/fig_retrieval_baseline_profile.png",
+        "bytes": 255275,
+        "sha256": "ee04ac72a89e4be54620743f65c9bbac8b9b446c2962f39f402e69b6903c32d8",
+        "dpi": 300
+      },
+      "metric": "retrieval_baseline_profile",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
+    {
+      "stem": "fig_feature_shift_distributions",
+      "pdf": {
+        "path": "outputs/figures/fig_feature_shift_distributions.pdf",
+        "bytes": 64273,
+        "sha256": "574f674d716bdd2e0896e64bb8311724da49eef3be6f419b1a1fe88872b14353"
+      },
+      "png": {
+        "path": "outputs/figures/fig_feature_shift_distributions.png",
+        "bytes": 346241,
+        "sha256": "98ee8df7a3835f8ad508a5212631098ab08e054f99d91ba472934c3f6dcb31f1",
+        "dpi": 300
+      },
+      "metric": "feature_shift_distributions",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
     {
       "stem": "fig_delta_auroc_forest",
       "pdf": {
         "path": "outputs/figures/fig_delta_auroc_forest.pdf",
         "bytes": 65074,
-        "sha256": "4eec6ff1df43bbffeaa0dea79c4c109e2f2933c208c54b82ad1844bbabfbe368"
+        "sha256": "756783b53acd482d9ade8f22e1e56ab8e00778d771084e8382e0b5ae6a4eec87"
       },
       "png": {
         "path": "outputs/figures/fig_delta_auroc_forest.png",
-        "bytes": 354418,
-        "sha256": "7436c3ca2382e501add52c54b09c0cb0e199a650e948c3420bd3f13444cdc852",
+        "bytes": 405219,
+        "sha256": "b2a56f40b2b2ed6e511a16bb5ae2a3f0c22cdee4cb15888ab9a65dac655b2fb5",
         "dpi": 300
       },
       "metric": "delta_auroc_b4_minus_b3",
@@ -27,15 +119,62 @@
       "pdf": {
         "path": "outputs/figures/fig_predictors_auroc.pdf",
         "bytes": 63784,
-        "sha256": "06d63e9ae9b29ebc48a2f7132ec599ed52a6a4c4a5acfa35cc02bc150c482f9f"
+        "sha256": "e902308ff722ec6cdfd45d0f8216185dcb43d9cba71db66f994a95fa0ea847f6"
       },
       "png": {
         "path": "outputs/figures/fig_predictors_auroc.png",
-        "bytes": 279437,
-        "sha256": "ecf29345a4457be4ad557fdf0bb9d92af9f67ace60ab7f7bea2bd27ed4cb5558",
+        "bytes": 292265,
+        "sha256": "a4058e07bbf453f10d1664f90d223a296ee5767f81ef3310ede72c1420ee14fa",
         "dpi": 300
       },
       "metric": "auroc",
+      "panels": [
+        "e5_small_v2",
+        "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_loco_vs_scimed_transfer",
+      "pdf": {
+        "path": "outputs/figures/fig_loco_vs_scimed_transfer.pdf",
+        "bytes": 42770,
+        "sha256": "31c6a9e306cd146f8223bcd5c2946cf16e1def9b261d3fbfe8f70eb4fce89749"
+      },
+      "png": {
+        "path": "outputs/figures/fig_loco_vs_scimed_transfer.png",
+        "bytes": 481438,
+        "sha256": "26e990723e72ccceede4b11a03f5ef8e605bb8a6de11d610a328cc5f800815b2",
+        "dpi": 300
+      },
+      "metric": "loco_vs_scimed_transfer",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "scidocs"
+      ]
+    },
+    {
+      "stem": "fig_reliability_diagrams",
+      "pdf": {
+        "path": "outputs/figures/fig_reliability_diagrams.pdf",
+        "bytes": 95977,
+        "sha256": "b7c7cbeb8613dc13c8e081af910aed603766ac850197de1cafeed6d92032d54c"
+      },
+      "png": {
+        "path": "outputs/figures/fig_reliability_diagrams.png",
+        "bytes": 1199373,
+        "sha256": "177a98ded32ff46120b5fbe9c1acf786899e0e04d2d071f750b8fae8bca9350f",
+        "dpi": 300
+      },
+      "metric": "reliability_diagram",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ],
       "panels": [
         "e5_small_v2",
         "bge_small_en_v1_5"
@@ -46,12 +185,12 @@
       "pdf": {
         "path": "outputs/figures/fig_predictors_risk09.pdf",
         "bytes": 75882,
-        "sha256": "26191c442a2c026ed46729766dd4f897583ab0df9b3ece65e25f6dd78052af54"
+        "sha256": "61f1da541c559aa4f53b4204256c9571935f41d421e281efdb259e3e8a504a21"
       },
       "png": {
         "path": "outputs/figures/fig_predictors_risk09.png",
-        "bytes": 389390,
-        "sha256": "3474e7bde9bcbd65d7fd3d10b8beb722bdc77f3a7352f33d4f2a5dca81572fe5",
+        "bytes": 420478,
+        "sha256": "cc473f1558e2b38dd21e7c1fce9a047443c6a2c61a976eb44a0367ba7ac8f07b",
         "dpi": 300
       },
       "metric": "risk_at_coverage_0_9",
@@ -70,43 +209,16 @@
       ]
     },
     {
-      "stem": "fig_reliability_diagrams",
-      "pdf": {
-        "path": "outputs/figures/fig_reliability_diagrams.pdf",
-        "bytes": 95977,
-        "sha256": "cd4f8a58a0cb62e1ce067078fc58f22988a4292cf20fde8a090affc484fe6742"
-      },
-      "png": {
-        "path": "outputs/figures/fig_reliability_diagrams.png",
-        "bytes": 1159409,
-        "sha256": "c46227c0820f7d75cb810f0ade0bc9394d96338662e7f7fb817c6a68d62e0f2d",
-        "dpi": 300
-      },
-      "metric": "reliability_diagram",
-      "collections": [
-        "scifact",
-        "nfcorpus",
-        "fiqa",
-        "arguana",
-        "scidocs",
-        "cqadupstack_android"
-      ],
-      "panels": [
-        "e5_small_v2",
-        "bge_small_en_v1_5"
-      ]
-    },
-    {
       "stem": "fig_risk_coverage_curves",
       "pdf": {
         "path": "outputs/figures/fig_risk_coverage_curves.pdf",
         "bytes": 220777,
-        "sha256": "30f6949402975ded1d3c5aea417d352d6e8760557f7c123da35d9b2049366151"
+        "sha256": "fcfa104e8bef3e89934824f9784b57c0a38318c72e0d459fb70dbe41a5492924"
       },
       "png": {
         "path": "outputs/figures/fig_risk_coverage_curves.png",
-        "bytes": 1466849,
-        "sha256": "80312105b9bbaa8a160b3f0f5dd30ecc5ed9146a2578efc9af645ce7119818d7",
+        "bytes": 1517087,
+        "sha256": "057f457165e8351388e02cdc52bf483a12477fdcd5b81cec70cd2587431a0ada",
         "dpi": 300
       },
       "metric": "risk_coverage_curves",
@@ -121,6 +233,73 @@
       "panels": [
         "e5_small_v2",
         "bge_small_en_v1_5"
+      ]
+    },
+    {
+      "stem": "fig_creg_calibration_sensitivity",
+      "pdf": {
+        "path": "outputs/figures/fig_creg_calibration_sensitivity.pdf",
+        "bytes": 65702,
+        "sha256": "56e6512b37e4150d4115cac0ab424960516688de396a2d0436651ce111e0f15a"
+      },
+      "png": {
+        "path": "outputs/figures/fig_creg_calibration_sensitivity.png",
+        "bytes": 400879,
+        "sha256": "f3cfc4244b845d4ee718828b2fc8c119e64563c0de0b73ea274e2fd00ecf9fb8",
+        "dpi": 300
+      },
+      "metric": "creg_calibration_sensitivity",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
+    {
+      "stem": "fig_weights_and_feature_correlations",
+      "pdf": {
+        "path": "outputs/figures/fig_weights_and_feature_correlations.pdf",
+        "bytes": 80380,
+        "sha256": "3685d11b77dac3b3e9ecda09fd07060f52c47e857953582c39f59561eeffe973"
+      },
+      "png": {
+        "path": "outputs/figures/fig_weights_and_feature_correlations.png",
+        "bytes": 517969,
+        "sha256": "fccde1faf42304e26b916e4e0e19790c46d628fa73d7977779b147338bba3fcd",
+        "dpi": 300
+      },
+      "metric": "weights_and_feature_correlations",
+      "collections": [
+        "scifact",
+        "nfcorpus",
+        "fiqa",
+        "arguana",
+        "scidocs",
+        "cqadupstack_android"
+      ]
+    },
+    {
+      "stem": "fig_case_studies_profiles",
+      "pdf": {
+        "path": "outputs/figures/fig_case_studies_profiles.pdf",
+        "bytes": 82537,
+        "sha256": "e3910f91cbb67a2e99d93d878844700a3eef8d2d16f372f7fe1259672c0e1ab8"
+      },
+      "png": {
+        "path": "outputs/figures/fig_case_studies_profiles.png",
+        "bytes": 695309,
+        "sha256": "7f65378c24bf275df4a48e9bd919a77619646c02a10058592ab3b6e554487e38",
+        "dpi": 300
+      },
+      "metric": "case_studies_profiles",
+      "cases": [
+        "C04",
+        "C07",
+        "C11",
+        "C12"
       ]
     }
   ]
