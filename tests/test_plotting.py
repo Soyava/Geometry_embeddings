@@ -14,6 +14,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import plot_extended_diagnostics as ped  # noqa: E402
 import plot_transfer_results as ptr  # noqa: E402
 
 
@@ -23,6 +24,17 @@ EXPECTED_STEMS = [
     "fig_predictors_risk09",
     "fig_reliability_diagrams",
     "fig_risk_coverage_curves",
+]
+
+EXPECTED_EXTENDED_STEMS = [
+    "fig_corpus_scale_and_timing",
+    "fig_algebraic_identities_and_geometry_space",
+    "fig_retrieval_baseline_profile",
+    "fig_feature_shift_distributions",
+    "fig_loco_vs_scimed_transfer",
+    "fig_creg_calibration_sensitivity",
+    "fig_weights_and_feature_correlations",
+    "fig_case_studies_profiles",
 ]
 
 
@@ -83,3 +95,24 @@ def test_generate_all_figures_without_warnings(tmp_path: Path) -> None:
             ].iloc[0]
         )
         assert abs(risk_meta["actual_coverage"][col] - expected_cov) < 1e-12
+
+
+def test_generate_extended_figures_without_warnings(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        summary = ped.generate_extended_figures(
+            collections_dir=root / "outputs" / "collections",
+            transfer_dir=root / "outputs" / "transfer",
+            analysis_dir=root / "outputs" / "analysis",
+            diagnostics_dir=root / "outputs" / "diagnostics",
+            output_dir=tmp_path,
+        )
+
+    assert len(caught) == 0, f"Unexpected warnings: {[str(w.message) for w in caught]}"
+    assert summary["n_extended_generated"] == 8
+    for stem in EXPECTED_EXTENDED_STEMS:
+        pdf_path = tmp_path / f"{stem}.pdf"
+        png_path = tmp_path / f"{stem}.png"
+        assert pdf_path.is_file() and pdf_path.stat().st_size > 10_000
+        assert png_path.is_file() and png_path.stat().st_size > 20_000

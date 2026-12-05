@@ -331,8 +331,10 @@ def build_case_study_artifacts(
     query_texts: list[str] = []
     top10_rows: list[dict[str, Any]] = []
     rel_rows: list[dict[str, Any]] = []
+    profile_rows: list[dict[str, Any]] = []
 
     retrieval_cache: dict[tuple[str, str], pd.DataFrame] = {}
+    emb_npz_cache: dict[tuple[str, str], tuple[np.ndarray, dict[str, int], np.ndarray, np.ndarray]] = {}
 
     for _, qrow in queries_df.iterrows():
         case_id = str(qrow["case_id"])
@@ -347,12 +349,53 @@ def build_case_study_artifacts(
             retrieval_cache[key] = pd.read_parquet(
                 collections_dir / encoder / coll / "retrieval_top100.parquet"
             )
+        if key not in emb_npz_cache:
+            ce = np.load(collections_dir / encoder / coll / "corpus_embeddings.npz", allow_pickle=False)
+            rt = np.load(collections_dir / encoder / coll / "retrieval_top100.npz", allow_pickle=False)
+            q_idx_map = {str(q): idx for idx, q in enumerate(rt["query_ids"])}
+            emb_npz_cache[key] = (
+                np.asarray(ce["embeddings"], dtype=np.float64),
+                q_idx_map,
+                np.asarray(rt["doc_indices"], dtype=np.int64),
+                np.asarray(rt["scores"], dtype=np.float64),
+            )
         ret_q = retrieval_cache[key]
         ret_q = ret_q[ret_q["query_id"].astype(str) == qid].sort_values("rank")
         rank_by_doc = {str(r["doc_id"]): int(r["rank"]) for _, r in ret_q.iterrows()}
         score_by_doc = {str(r["doc_id"]): float(r["score"]) for _, r in ret_q.iterrows()}
 
         qrel_map = cdata.qrels.get(qid, {})
+
+        # Extract top-50 score profile and normalized covariance eigenspectrum for geometric visualization.
+        corpus_emb, q_idx_map, doc_indices_mat, _scores_mat = emb_npz_cache[key]
+        q_pos = q_idx_map[qid]
+        top50_doc_idx = doc_indices_mat[q_pos, :50]
+        vecs = corpus_emb[top50_doc_idx]
+        centered = vecs - np.mean(vecs, axis=0, keepdims=True)
+        # Dual KxK Gram eigenvalues equal non-zero eigenvalues of covariance S = (1/K) centered^T centered.
+        gram = (centered @ centered.T) / float(vecs.shape[0])
+        eigvals = np.linalg.eigvalsh(gram)[::-1]
+        eigvals = np.maximum(eigvals, 0.0)
+        tr_s = float(np.sum(eigvals))
+        eig_norm = eigvals / tr_s if tr_s > 0.0 else np.zeros_like(eigvals)
+
+        ret_top50 = ret_q[ret_q["rank"] <= 50].reset_index(drop=True)
+        for pos_i, rrow in ret_top50.iterrows():
+            did = str(rrow["doc_id"])
+            qrel_sc = float(qrel_map.get(did, 0.0))
+            profile_rows.append(
+                {
+                    "case_id": case_id,
+                    "encoder": encoder,
+                    "collection": coll,
+                    "query_id": qid,
+                    "rank": int(rrow["rank"]),
+                    "doc_id": did,
+                    "score": float(rrow["score"]),
+                    "is_relevant": bool(qrel_sc > 0.0 and did != qid),
+                    "cov_eigval_norm": float(eig_norm[pos_i]),
+                }
+            )
 
         for _, rrow in ret_q[ret_q["rank"] <= 10].iterrows():
             did = str(rrow["doc_id"])
@@ -433,6 +476,7 @@ def build_case_study_artifacts(
     queries_out = queries_df[keep_cols].copy()
     top10_out = pd.DataFrame(top10_rows)
     rel_out = pd.DataFrame(rel_rows)
+    profiles_out = pd.DataFrame(profile_rows)
 
     analysis_dir.mkdir(parents=True, exist_ok=True)
     queries_out.to_csv(analysis_dir / "case_studies_queries.csv", index=False)
@@ -441,6 +485,8 @@ def build_case_study_artifacts(
     top10_out.to_parquet(analysis_dir / "case_studies_top10_docs.parquet", index=False)
     rel_out.to_csv(analysis_dir / "case_studies_relevant_docs.csv", index=False)
     rel_out.to_parquet(analysis_dir / "case_studies_relevant_docs.parquet", index=False)
+    profiles_out.to_csv(analysis_dir / "case_studies_profiles.csv", index=False)
+    profiles_out.to_parquet(analysis_dir / "case_studies_profiles.parquet", index=False)
 
     report_md = render_case_studies_markdown(queries_out, top10_out, rel_out)
     (analysis_dir / "case_studies_report.md").write_text(report_md, encoding="utf-8")
@@ -449,6 +495,7 @@ def build_case_study_artifacts(
         "n_cases": int(len(queries_out)),
         "n_top10_rows": int(len(top10_out)),
         "n_relevant_rows": int(len(rel_out)),
+        "n_profile_rows": int(len(profiles_out)),
     }
 
 

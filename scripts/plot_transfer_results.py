@@ -230,7 +230,13 @@ def save_figure_pair(
     pdf_path = output_dir / f"{stem}.pdf"
     png_path = output_dir / f"{stem}.png"
     fig.savefig(pdf_path, format="pdf", bbox_inches="tight")
-    fig.savefig(png_path, format="png", dpi=dpi, bbox_inches="tight")
+    fig.savefig(
+        png_path,
+        format="png",
+        dpi=dpi,
+        bbox_inches="tight",
+        pil_kwargs={"optimize": True},
+    )
     plt.close(fig)
     return {
         "stem": stem,
