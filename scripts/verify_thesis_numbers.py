@@ -530,6 +530,29 @@ def verify_all_chapters(
         if lit not in ch8_text:
             errors.append(f"08_conclusion_and_abstract.md missing verified figure {lit!r}")
 
+    # --- Sequential figure numbering and existing PNG targets in Chapters 6 & 7 ---
+    for md_name, md_text, expected_figs in [
+        ("06_implementation.md", ch6_text, ["6.1", "6.2"]),
+        (
+            "07_results.md",
+            ch7_text,
+            ["7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9", "7.10", "7.11"],
+        ),
+    ]:
+        found_figs = re.findall(r"^\*\*Рис\.\s+(\d+\.\d+):\*\*", md_text, flags=re.M)
+        checks += 1
+        if found_figs != expected_figs:
+            errors.append(f"{md_name}: figure numbering {found_figs} != expected {expected_figs}")
+        img_paths = re.findall(r"^!\[[^\]]*\]\(([^)]+)\)$", md_text, flags=re.M)
+        checks += 1
+        if len(img_paths) != len(expected_figs):
+            errors.append(f"{md_name}: {len(img_paths)} image embeds != {len(expected_figs)} captions")
+        for rel_img in img_paths:
+            checks += 1
+            resolved = (chapters_dir / rel_img).resolve()
+            if not resolved.is_file():
+                errors.append(f"{md_name}: missing embedded figure file {rel_img}")
+
     return {
         "status": "passed" if not errors else "failed",
         "total_checks": checks,
