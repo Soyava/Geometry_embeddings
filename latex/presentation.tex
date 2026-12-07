@@ -1,0 +1,451 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{cmap}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{colortbl}
+
+\definecolor{hseNavy}{HTML}{002D6E}
+\definecolor{hseBlue}{HTML}{1F78B4}
+\definecolor{hseOrange}{HTML}{D95F02}
+\definecolor{hseSlate}{HTML}{334155}
+\definecolor{hseLight}{HTML}{F1F5F9}
+\definecolor{hseAccentBg}{HTML}{EBF3FA}
+\definecolor{hseWarnBg}{HTML}{FFF4EC}
+\definecolor{hseRed}{HTML}{B91C1C}
+\definecolor{hseGreen}{HTML}{15803D}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=hseNavy,bg=white}
+\setbeamercolor{title}{fg=hseNavy}
+\setbeamercolor{structure}{fg=hseNavy}
+\setbeamercolor{normal text}{fg=hseSlate,bg=white}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+
+\setbeamertemplate{frametitle}{
+  \vspace{0.10cm}
+  \insertframetitle
+  \par\vspace{0.06cm}
+  {\color{hseNavy}\hrule height 1.2pt}
+  \vspace{0.04cm}
+}
+
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.86\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.35cm]{author in head/foot}%
+      \tiny\color{gray} Елисеев П.А. (ФКН НИУ ВШЭ, ПМИ, БПМИ 2411) \quad|\quad Локальная геометрия эмбеддингов в прогнозировании ошибок поиска
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.14\paperwidth,ht=2.4ex,dp=1ex,rightskip=0.35cm]{date in head/foot}%
+      \hfill\tiny\color{hseNavy}\bfseries \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\newcommand{\kpicard}[3]{%
+  \fcolorbox{#3!40}{#3!8}{%
+    \begin{minipage}[t]{0.94\linewidth}
+      \centering\vspace{1pt}
+      {\large\bfseries\color{#3} #1}\\[1pt]
+      {\scriptsize\color{hseSlate} #2}
+      \vspace{1pt}
+    \end{minipage}%
+  }%
+}
+
+\newcommand{\takeaway}[1]{%
+  \vfill
+  \noindent\fcolorbox{hseNavy!35}{hseAccentBg}{%
+    \begin{minipage}{0.975\textwidth}
+      \scriptsize\color{hseNavy}\textbf{Вывод:} \color{hseSlate}#1
+    \end{minipage}%
+  }%
+  \vspace{2pt}
+}
+
+\begin{document}
+
+% ==================== SLIDE 1: TITLE ====================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vspace{0.20cm}
+  \noindent{\small\color{hseNavy}\bfseries НАЦИОНАЛЬНЫЙ ИССЛЕДОВАТЕЛЬСКИЙ УНИВЕРСИТЕТ «ВЫСШАЯ ШКОЛА ЭКОНОМИКИ»}\\
+  {\footnotesize\color{hseSlate} Факультет компьютерных наук \quad|\quad ОП «Прикладная математика и информатика»}
+  \par\vspace{0.14cm}
+  {\color{hseNavy}\hrule height 2pt}
+  \vspace{0.48cm}
+
+  {\LARGE\bfseries\color{hseNavy} Локальная геометрия эмбеддингов для прогнозирования ошибок семантического поиска на новых коллекциях\par}
+  \vspace{0.20cm}
+  {\normalsize\color{hseBlue}\bfseries Курсовая работа (исследовательский проект), 3 курс ПМИ}
+
+  \vspace{0.50cm}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \small\raggedright
+      \textbf{Выполнил:} Елисеев Павел Алексеевич, гр. БПМИ 2411\\[6pt]
+      \textbf{Руководитель:} Андреева Дарья Александровна, преподаватель ФКН НИУ ВШЭ
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \fcolorbox{hseNavy!25}{hseLight}{%
+        \begin{minipage}{0.94\linewidth}
+          \footnotesize\raggedright
+          \textbf{Масштаб эксперимента:}\\[2pt]
+          $\bullet$ 6 коллекций BEIR (123\,783 док., 4\,371 запрос)\\[1pt]
+          $\bullet$ 2 энкодера: \texttt{e5-small-v2}, \texttt{bge-small-en-v1.5}\\[1pt]
+          $\bullet$ 8 предикторов, режимы \texttt{LOCO} и \texttt{sci\_med\_holdout}\\[1pt]
+          $\bullet$ 10\,000 парных бутстреп-выборок, 54 автотеста
+        \end{minipage}
+      }
+    \end{column}
+  \end{columns}
+  \vfill
+  \noindent{\footnotesize\color{gray} УДК 004.89:004.912 \hfill Москва, 2026}
+  \vspace{0.15cm}
+\end{frame}
+}
+
+% ==================== SLIDE 2: MOTIVATION ====================
+\begin{frame}{1. Плотный поиск ошибается на 14-44\% запросов на новых коллекциях}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \small
+      \textbf{Практическая проблема (QPP в плотном поиске и RAG):}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item Готовые би-энкодеры (\texttt{E5}, \texttt{BGE}) при переносе на новую коллекцию допускают до \textbf{44\% полных промахов} (ни одного релевантного документа в топ-10).
+        \item Разметка релевантности (\texttt{qrels}) на новой коллекции \textbf{недоступна} при обучении и настройке предиктора.
+        \item Нужен надёжный сигнал риска $p(q)$ для маршрутизации запросов (переранжирование, резервный поиск, отказ).
+      \end{itemize}
+      \vspace{0.12cm}
+      \textbf{Целевое событие ошибки:}\\[-4pt]
+      \[
+        Y(q) = \mathbb{I}\!\left[R(q) \cap T_{10}(q) = \varnothing\right] \in \{0, 1\}
+      \]
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \kpicard{123\,783}{документов в 6 полных корпусах BEIR}{hseNavy}\\[5pt]
+      \kpicard{4\,371}{оцениваемый запрос $\times$ 2 энкодера}{hseBlue}\\[5pt]
+      \kpicard{14,3\%-44,0\%}{разброс доли ошибок $Y(q)=1$ по коллекциям}{hseOrange}
+    \end{column}
+  \end{columns}
+  \takeaway{Оцениваем переносимость предиктора строго без доступа к целевым \texttt{qrels} одновременно по дискриминации (\texttt{AUROC}, \texttt{AP}, Спирмен), калибровке (\texttt{BS}) и селективному риску (\texttt{Risk@0,9}).}
+\end{frame}
+
+% ==================== SLIDE 3: RQ & GEOMETRY ====================
+\begin{frame}{2. Исследовательский вопрос и алгебра локальной геометрии топ-50}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \footnotesize
+      \textbf{Исследовательский вопрос:} повышают ли $V(q)$, $e_r(q)$ и $h(q)$ в окрестности $K=50$ качество прогноза ошибок сверх профиля оценок \texttt{B2} и согласованности $C(q)$ (\texttt{B3}) при переносе?
+      \vspace{-2pt}
+      \scriptsize
+      \setlength{\abovedisplayskip}{3pt}
+      \setlength{\belowdisplayskip}{3pt}
+      \begin{align*}
+        C(q) &= \tfrac{2}{K(K-1)}\!\sum_{i<j} z_i^\top z_j, \quad
+        V(q) = \tfrac{2}{K(K-1)}\!\sum_{i<j} (a_{ij}-C(q))^2\\
+        S &= \tfrac{1}{K-1}\!\sum_{i=1}^{K}(z_i-\mu)(z_i-\mu)^\top, \quad
+        u_j = \tfrac{\lambda_j}{\sum_l \lambda_l}\\
+        h(q) &= u_1, \qquad
+        e_r(q) = \frac{\exp\!\left(-\sum_j u_j \ln u_j\right)}{\min(m, K-1)}
+      \end{align*}
+      \vspace{2pt}
+      \fcolorbox{hseBlue!40}{hseAccentBg}{\begin{minipage}{0.95\linewidth}\scriptsize
+        \textbf{Утверждение 5.1:} $C(q) = \frac{K\|\mu\|_2^2 - 1}{K-1}$ и $\operatorname{tr}(S) = 1 - C(q)$.\\
+        Норма среднего и след ковариации избыточны при наличии $C(q)$ $\Rightarrow$ проверяем чистую форму спектра $(V, e_r, h)$.
+      \end{minipage}}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{../outputs/figures/fig_algebraic_identities_and_geometry_space.pdf}\\
+      {\scriptsize\color{gray} Невязки тождеств (5.7) $< 5{,}5 \cdot 10^{-9}$ на всех 8\,752 парах (допуск $10^{-6}$).}
+    \end{column}
+  \end{columns}
+  \takeaway{Тождества (5.7) доказывают избыточность $\|\mu\|_2$ и $\operatorname{tr}(S)$ при известном $C(q)$; признаки $(V, e_r, h)$ проверены с запасом $10^3\times$ ($<0{,}6$ мс/запрос).}
+\end{frame}
+
+% ==================== SLIDE 4: PROTOCOL & PREDICTORS ====================
+\begin{frame}{3. Контролируемая абляция (8 предикторов) и изоляция целевых меток}
+  \begin{columns}[T]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../docs/figures/fig_transfer_protocol_schema.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lcl@{}}
+        \toprule
+        \textbf{Код} & $d$ & \textbf{Признаки / роль} \\
+        \midrule
+        \texttt{B0} & 0 & Константа (средняя доля ошибок) \\
+        \texttt{B1} & 1 & $s_1$ и $s_1-s_2$ (одномерные) \\
+        \texttt{B2} & 9 & Профиль оценок + длины $L_q, \bar{L}_{d,50}$ \\
+        \texttt{B3} & 10 & \texttt{B2} + согласованность $C(q)$ \\
+        \rowcolor{hseAccentBg}\textbf{\texttt{B4}} & \textbf{13} & \textbf{\texttt{B3} + $V(q), e_r(q), h(q)$ (основной)} \\
+        \texttt{GEOM} & 4 & Только $C(q), V(q), e_r(q), h(q)$ \\
+        \texttt{PDQPP} & $4{\times}4$ & Проекционное смещение [9] + 1D-калибр. \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.15cm}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Единый класс: $L_2$-лог. регрессия, равный суммарный вес исходных коллекций.
+        \item Два режима переноса: \texttt{LOCO} (5 $\to$ 1) и \texttt{sci\_med\_holdout} (исключены SciFact, NFCorpus, SCIDOCS).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{Физическое разделение сценариев обучения и оценки гарантирует нулевую утечку целевой разметки \texttt{qrels}.}
+\end{frame}
+
+% ==================== SLIDE 5: FEATURE SHIFT ====================
+\begin{frame}{4. Межколлекционный сдвиг масштаба превышает разделение классов}
+  \begin{columns}[T]
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../outputs/figures/fig_feature_shift_distributions.pdf}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \scriptsize
+      \textbf{Наблюдения по распределениям:}
+      \begin{itemize}\setlength\itemsep{4pt}
+        \item Сдвиг медиан $s_1$ и $C(q)$ между коллекциями \textbf{превышает} разрыв между $Y=0$ и $Y=1$ внутри одной коллекции.
+        \item Относительный спад $s_1 - s_{10}$ стабильно разделяет классы на 5 асимметричных коллекциях, но теряет контраст на симметричной \texttt{ArguAna}.
+        \item У $e_r(q)$ межквартильные диапазоны классов перекрываются существенно сильнее, а на \texttt{SCIDOCS} медианы совпадают.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{Сильный доменный сдвиг делает невозможными фиксированные абсолютные пороги и требует поколлекционного расчёта метрик с равными весами.}
+\end{frame}
+
+% ==================== SLIDE 6: MAIN RESULT DELTA AUROC ====================
+\begin{frame}{5. Главный результат: B4 не превосходит B3 по AUROC при переносе}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{../outputs/figures/fig_delta_auroc_forest.pdf}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \kpicard{0,7267 vs 0,7276}{Макро-AUROC B4 vs B3 на E5 ($\Delta = -0{,}0009$)}{hseBlue}\\[4pt]
+      \kpicard{0,7409 vs 0,7457}{Макро-AUROC B4 vs B3 на BGE ($\Delta = -0{,}0048$)}{hseOrange}\\[4pt]
+      \kpicard{$-$0,0216 / $-$0,0315}{Значимое падение B4 на SCIDOCS (BGE) в LOCO / holdout}{hseRed}
+    \end{column}
+  \end{columns}
+  \takeaway{В 10 из 12 пар LOCO значимого эффекта не выявлено (верхние границы 95\% ДИ $\le +0{,}0139$); падение \texttt{B4} на \texttt{SCIDOCS} (\texttt{BGE}) сохраняет значимость после поправки Бонферрони ($m=12$).}
+\end{frame}
+
+% ==================== SLIDE 7: ABLATION & HOLDOUT ====================
+\begin{frame}{6. Профиль оценок B2 даёт основной вклад и устойчив к доменному разрыву}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \scriptsize
+      \textbf{Макро-средние в режиме LOCO (6 коллекций):}\\[3pt]
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Предиктор} & \textbf{E5 AUC} & \textbf{E5 $\rho$} & \textbf{BGE AUC} & \textbf{BGE $\rho$} \\
+        \midrule
+        B0 & 0,5000 & - & 0,5000 & - \\
+        B1 ($s_1$) & 0,6716 & 0,2933 & 0,6802 & 0,3048 \\
+        B2 & 0,7296 & 0,4343 & 0,7425 & 0,4244 \\
+        B3 & 0,7276 & 0,4326 & \textbf{0,7457} & \textbf{0,4308} \\
+        B4 & 0,7267 & 0,4295 & 0,7409 & 0,4214 \\
+        \texttt{GEOM\_ONLY} & 0,5324 & 0,0450 & 0,5595 & 0,1005 \\
+        PDQPP & \textbf{0,7306} & \textbf{0,4482} & 0,7396 & 0,4227 \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.15cm}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Переход \texttt{B1} $\to$ \texttt{B2} даёт $+0{,}058\dots+0{,}062$ \texttt{AUROC}.
+        \item Исключение всей научно-мед. группы не ослабляет \texttt{B2}/\texttt{B3}, но усиливает падение \texttt{B4} на \texttt{SCIDOCS} до $-0{,}0315$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../outputs/figures/fig_loco_vs_scimed_transfer.pdf}
+    \end{column}
+  \end{columns}
+  \takeaway{Более жёсткий доменный разрыв \texttt{sci\_med\_holdout} подтверждает вывод LOCO: спектральные веса \texttt{B4} хуже переносятся на цитатный поиск.}
+\end{frame}
+
+% ==================== SLIDE 8: ARGUANA DOMAIN EFFECT ====================
+\begin{frame}{7. Где геометрия работает: значимый выигрыш PDQPP на ArguAna}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \scriptsize
+      \textbf{Контраст поиска контраргументов (\texttt{ArguAna}, $N=1\,401$) и асимметричных задач:}\\[4pt]
+      \setlength{\tabcolsep}{3.5pt}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Предиктор} & \textbf{E5 ArguAna} & \textbf{BGE ArguAna} & \textbf{E5 SciFact} & \textbf{BGE SCIDOCS} \\
+        \midrule
+        B1 ($s_1$) & 0,5339 & 0,5526 & 0,7491 & 0,6361 \\
+        B2 & 0,5509 & 0,5722 & \textbf{0,8038} & \textbf{0,7169} \\
+        B3 & 0,5421 & 0,5732 & \textbf{0,8038} & \textbf{0,7169} \\
+        B4 & 0,5438 & 0,5754 & 0,7961 & 0,6952 \\
+        \rowcolor{hseAccentBg}\texttt{GEOM\_ONLY} & 0,5568 & 0,5855 & 0,5127 & 0,5141 \\
+        \rowcolor{hseAccentBg}\textbf{PDQPP} & \textbf{0,6044} & \textbf{0,6289} & 0,7856 & 0,7042 \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.08cm}
+      \begin{itemize}\setlength\itemsep{1.5pt}
+        \item Разница \texttt{B4 $-$ PDQPP} на \texttt{ArguAna}: \textbf{$-0{,}0606$} ($[-0{,}0884; -0{,}0333]$) на E5 и \textbf{$-0{,}0535$} ($[-0{,}0911; -0{,}0156]$) на BGE (значимо и с поправкой Бонферрони).
+        \item Разница \texttt{GEOM\_ONLY $-$ B4}: $+0{,}0130$ ($[-0{,}0240; +0{,}0499]$) на E5 и $+0{,}0100$ ($[-0{,}0410; +0{,}0611]$) на BGE (статистический паритет с \texttt{B2-B4}).
+        \item Причина: аргументы той же стороны спора дают высокое $s_1$, но не отвечают на запрос; проекционное смещение лучше улавливает ложную близость.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \kpicard{0,6044 / 0,6289}{AUROC метода PDQPP на ArguAna (E5 / BGE), значимый лидер}{hseGreen}\\[4pt]
+      \kpicard{0,5568 / 0,5855}{AUROC GEOM\_ONLY (95\% ДИ разности с B2-B4 накрывают 0)}{hseBlue}\\[4pt]
+      \kpicard{0,3386 / 0,1190}{Минимальный Risk@0,9 на ArguAna также у PDQPP}{hseNavy}
+    \end{column}
+  \end{columns}
+  \takeaway{На задаче поиска контраргументов \texttt{ArguAna} профиль оценок $s_i$ теряет контраст, а проекционный метод \texttt{PDQPP} статистически значимо обходит \texttt{B2-B4}.}
+\end{frame}
+
+% ==================== SLIDE 9: CALIBRATION & RISK@0.9 ====================
+\begin{frame}{8. Риск@0,9 снижается на 3,6-3,9 п.п., но отбор $C_{\text{reg}}$ по AUROC ломает калибровку}
+  \begin{columns}[T]
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.56\textheight,keepaspectratio]{../outputs/figures/fig_creg_calibration_sensitivity.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \scriptsize
+      \kpicard{$-$3,9 / $-$3,6 п.п.}{Снижение Risk@0,9 (B2-B4 vs B0); B4$-$B3 незначим в 18/18 проверках}{hseGreen}\\[4pt]
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Внутренний \texttt{AUROC} инвариантен к масштабу $\|w\|_2$ и выбирает $C_{\text{reg}}=10^{-4}$ в \textbf{44/54} оценках $\Rightarrow$ вероятности сжаты в 2-3 интервала.
+        \item Лидер по оценке Брайера в основном протоколе: калибратор \texttt{PDQPP} (\textbf{0,1973} E5; \textbf{0,1727} BGE).
+        \item Post-hoc отбор по \texttt{BS} (Brier-CV) улучшает \texttt{BS} на BGE (\texttt{B2-B4}: $0{,}1678\text{-}0{,}1702$) и устраняет скачки $\Delta BS$, сохраняя паритет \texttt{B4} и \texttt{B3}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{Для систем с пороговой калибровкой гиперпараметр $C_{\text{reg}}$ необходимо выбирать по вероятностной метрике (\texttt{BS}), а не по \texttt{AUROC}.}
+\end{frame}
+
+% ==================== SLIDE 10: WEIGHTS & CORRELATIONS ====================
+\begin{frame}{9. Механизм: веса геометрии в 3-6 раз слабее оценок и обнуляются на SCIDOCS}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.60\textheight,keepaspectratio]{../outputs/figures/fig_weights_and_feature_correlations.pdf}
+  \takeaway{Знаки весов $V(q)<0$, $e_r(q)>0$, $h(q)<0$ стабильны (6/6 разбиений), но на \texttt{SCIDOCS} (\texttt{BGE}) их корреляция с ошибкой падает почти до нуля ($-0{,}033$ / $+0{,}032$ / $-0{,}011$), поэтому перенос вносит шум.}
+\end{frame}
+
+% ==================== SLIDE 11: CASE STUDIES ====================
+\begin{frame}{10. Разбор показательных выдач объясняет сбои B4 и силу PDQPP}
+  \begin{columns}[T]
+    \begin{column}{0.61\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../outputs/figures/fig_case_studies_profiles.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{C04 (BGE/SCIDOCS, $Y=1$, ранг 31):} узкий кластер BCI ($h=0{,}277$, $e_r=0{,}473$) обманывает \texttt{B4} (перц. $0{,}753 \to 0{,}175$), хотя нужной статьи нет в топ-10.
+        \item \textbf{C07 (E5/ArguAna, $Y=1$, $>100$):} аргументы той же стороны дают $s_1=0{,}908$ (\texttt{B3/B4} $0{,}15$), но рассеянный спектр выявляют \texttt{PDQPP} ($0{,}912$) и \texttt{GEOM} ($0{,}779$).
+        \item \textbf{C11 (BGE/SCIDOCS, $Y=1$, ранг 13):} неполнота \texttt{qrels}: верхние 3 статьи релевантны по смыслу, все модели дают риск $<0{,}12$.
+        \item \textbf{C12 (E5/SciFact, $Y=1$, $>100$):} плоский профиль + изотропный спектр ($e_r=0{,}843$) $\Rightarrow$ консенсус риска $0{,}98\text{-}1{,}00$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{Качественный анализ (Приложение А) разделяет ошибки самого предиктора (\texttt{C04}, \texttt{C07}) и неустранимую границу неполноты разметки \texttt{qrels} (\texttt{C11}).}
+\end{frame}
+
+% ==================== SLIDE 12: CONCLUSIONS (STAYS FOR Q&A) ====================
+\begin{frame}{11. Выводы, практические рекомендации и вклад работы}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \textbf{Основные научные результаты:}
+      \begin{enumerate}\setlength\itemsep{4pt}
+        \item \textbf{Ответ на ИВ:} добавление $(V, e_r, h)$ в линейную модель \texttt{B4} сверх \texttt{B3} \textbf{не улучшает} межколлекционный перенос (\texttt{AUROC}: $0{,}7267$ vs $0{,}7276$ на E5; $0{,}7409$ vs $0{,}7457$ на BGE; падение $-0{,}0216 / -0{,}0315$ на SCIDOCS; \texttt{Risk@0,9} без значимых отличий).
+        \item \textbf{Асимметричный поиск:} многомерный профиль оценок \texttt{B2} устойчиво переносится и снижает \texttt{Risk@0,9} на \textbf{3,6-3,9 п.п.}
+        \item \textbf{Поиск контраргументов ArguAna:} \texttt{PDQPP} ($0{,}604/0{,}629$) статистически значимо обходит \texttt{B2-B4}, тогда как \texttt{GEOM\_ONLY} остаётся с ними в статистическом паритете.
+        \item \textbf{Калибровка:} в основном протоколе отбор $C_{\text{reg}}$ по \texttt{AUROC} сжимает вероятности (лучший \texttt{BS} у \texttt{PDQPP}: $0{,}197/0{,}173$); при \texttt{Brier-CV} сжатие уходит (\texttt{BS} \texttt{B2-B4} на BGE: $0{,}168\text{-}0{,}170$).
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \fcolorbox{hseNavy!35}{hseAccentBg}{\begin{minipage}{0.94\linewidth}\footnotesize\raggedright
+        \textbf{Практические рекомендации:}\\[2pt]
+        $\bullet$ Асимметричные системы / RAG $\to$ \textbf{\texttt{B2}} или \textbf{\texttt{PDQPP}} (без ковариации топ-50).\\[1pt]
+        $\bullet$ Поиск контраргументов (тип ArguAna) $\to$ \textbf{\texttt{PDQPP}}.\\[1pt]
+        $\bullet$ Нужны вероятности ошибки $\to$ подбор $C_{\text{reg}}$ по \textbf{оценке Брайера}.
+      \end{minipage}}\\[6pt]
+      \fcolorbox{hseOrange!40}{hseWarnBg}{\begin{minipage}{0.94\linewidth}\footnotesize\raggedright
+        \textbf{Воспроизводимость и дальнейшая работа:}\\[2pt]
+        $\bullet$ \texttt{github.com/Soyava/Geometry\_embeddings} (\texttt{v1.0.0}): 36 модулей Python, SHA-ревизии BEIR и моделей, 54 автотеста \texttt{pytest}.\\[1pt]
+        $\bullet$ Далее: нелинейные мета-модели, гибрид \texttt{B2 + PDQPP}, адаптивная калибровка без целевых меток.
+      \end{minipage}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================== BACKUP SLIDES ====================
+\appendix
+\begin{frame}{Резерв Р1. Поколлекционные диаграммы надёжности (LOCO)}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{../outputs/figures/fig_reliability_diagrams.pdf}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \textbf{Сводка оценки Брайера в основном протоколе (макро-LOCO):}\\[4pt]
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Предиктор} & \textbf{E5 BS} & \textbf{BGE BS} \\
+        \midrule
+        B0 & 0,2258 & 0,2013 \\
+        B2 & 0,2190 & 0,1808 \\
+        B3 & 0,2312 & 0,1854 \\
+        B4 & 0,2318 & 0,1805 \\
+        \texttt{GEOM\_ONLY} & 0,2277 & 0,2009 \\
+        \textbf{PDQPP (калибр.)} & \textbf{0,1973} & \textbf{0,1727} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.2cm}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \texttt{B2-B4} концентрируются в 2-3 интервалах около средней частоты ошибок.
+        \item В основном протоколе калибратор \texttt{PDQPP} заполняет 8-9 интервалов и лидирует на 10 из 12 пар «коллекция-энкодер».
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Резерв Р2. Селективный риск Risk@0,9 по коллекциям (LOCO)}
+  \centering
+  \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{../outputs/figures/fig_predictors_risk09.pdf}
+\end{frame}
+
+\begin{frame}{Резерв Р3. Вычислительные затраты, воспроизводимость и источники}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{../outputs/figures/fig_corpus_scale_and_timing.pdf}\\
+      {\scriptsize Apple M1 Pro (16 ГБ, MPS): кодирование 123\,783 док. заняло 10,8 мин (E5) и 10,3 мин (BGE); расчёт геометрии топ-50 - 0,54 мс/запрос.}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \scriptsize
+      \textbf{Основные источники:}\\
+      {[4]} Thakur et al. BEIR (NeurIPS 2021).\\
+      {[5-7]} Wang et al. (E5); BGE-small-en-v1.5.\\
+      {[8]} Vlachou, Macdonald. Coherence QPP (ICTIR 2024).\\
+      {[9]} Datta et al. PDQPP (ACM TOIS 2025).\\
+      {[10]} Rottach et al. Unified Topological Signatures (2026).\\
+      {[11]} Veselý et al. GeneralQPP (2026).\\
+      {[12]} Chifu et al. Limitations of QPP (2025).\\
+      {[14]} Roy, Vetterli. Effective Rank (EUSIPCO 2007).\\
+      {[16-18, 23]} Brier (1950); Guo et al. (2017); Efron (1979); Geifman, El-Yaniv (2017).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
