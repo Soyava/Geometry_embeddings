@@ -87,7 +87,7 @@ def test_build_thesis_docx_preserves_root_files_and_pmi_markup(tmp_path: Path) -
 
     assert "_" not in title_text, "Title page must not contain underscore lines"
     assert len(title_underlines) == 0, "Title page must not contain underline elements"
-    assert btd.TITLE_UDC in title_text
+    assert btd.TITLE_UDC == "УДК 004.85:004.912" and btd.TITLE_UDC in title_text
     assert btd.TITLE_PROGRAM_HEADER in title_text and btd.TITLE_PROGRAM in title_text
     for line in btd.TITLE_STUDENT_LINES:
         assert line in title_text

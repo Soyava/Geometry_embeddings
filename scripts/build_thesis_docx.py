@@ -35,7 +35,7 @@ PROTECTED_ROOT_SHA256 = {
     "План_дальнейшей_работы.docx": "f9b5f7c951b59e19ebd66c98de39c56d63c237d082c8332569065d8b1ecd67ab",
 }
 
-TITLE_UDC = "УДК 004.89:004.912"
+TITLE_UDC = "УДК 004.85:004.912"
 TITLE_PROGRAM_HEADER = "Образовательная программа"
 TITLE_PROGRAM = "«Прикладная математика и информатика»"
 TITLE_STUDENT_LINES = (

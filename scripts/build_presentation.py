@@ -100,7 +100,7 @@ BEAMER_TEX = r"""\documentclass[aspectratio=169,10pt]{beamer}
   Научный руководитель: Андреева Дарья Александровна, преподаватель ФКН НИУ ВШЭ\par}
 
   \vfill
-  \noindent{\szSmall\color{hseGray} УДК 004.89:004.912 \hfill Москва, 2026}
+  \noindent{\szSmall\color{hseGray} УДК 004.85:004.912 \hfill Москва, 2026}
   \vspace{0.20cm}
 \end{frame}
 }
@@ -626,7 +626,7 @@ def build_pptx() -> dict[str, Any]:
 
     bot_l = s1.shapes.add_textbox(Inches(0.55), Inches(6.95), Inches(6.0), Inches(0.32))
     bot_l.text_frame.margin_left = bot_l.text_frame.margin_top = Inches(0)
-    add_run(bot_l.text_frame.paragraphs[0], "УДК 004.89:004.912", SZ_SMALL, GRAY)
+    add_run(bot_l.text_frame.paragraphs[0], "УДК 004.85:004.912", SZ_SMALL, GRAY)
     bot_r = s1.shapes.add_textbox(Inches(6.78), Inches(6.95), Inches(6.0), Inches(0.32))
     bot_r.text_frame.margin_right = bot_r.text_frame.margin_top = Inches(0)
     brp = bot_r.text_frame.paragraphs[0]

@@ -481,7 +481,7 @@ def build_latex_thesis(
 \begin{titlepage}
 \begin{singlespace}
 \begin{flushright}
-УДК 004.89:004.912
+УДК 004.85:004.912
 \end{flushright}
 \vspace{0.6cm}
 \begin{center}

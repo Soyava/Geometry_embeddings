@@ -44,5 +44,5 @@ outputs/thesis/*.docx
 outputs/thesis/*.pdf
 outputs/thesis/*.pptx
 outputs/thesis/_build/
-docs/defense/*.pdf
+docs/defense/
 docs/hse_best_projects_analysis.md
