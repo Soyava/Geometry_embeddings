@@ -179,3 +179,49 @@ def test_rendered_pdfs_and_defense_presentation_integrity() -> None:
         assert "\u2014" not in tex_txt and "\u2013" not in tex_txt, f"{tex_rel} contains em/en-dash"
         non_comment = "\n".join(line for line in tex_txt.splitlines() if not line.lstrip().startswith("%"))
         assert "---" not in non_comment and "--" not in non_comment, f"{tex_rel} contains TeX dash ligature"
+
+    pres_tex = (root / "latex/presentation.tex").read_text(encoding="utf-8")
+    forbidden_tex = re.findall(
+        r"\\(tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|resizebox|kpicard|takeaway)(?![A-Za-z])",
+        pres_tex,
+    )
+    assert not forbidden_tex, f"Forbidden size/slop macros in presentation.tex: {forbidden_tex}"
+    tex_font_sizes = set(re.findall(r"\\fontsize\{([^}]+)\}", pres_tex))
+    assert 1 <= len(tex_font_sizes) <= 3, f"Expected <= 3 Beamer font sizes, got {sorted(tex_font_sizes)}"
+
+    p_ns = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+    a_ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    with zipfile.ZipFile(pres_pptx) as zf:
+        pres_xml = ET.fromstring(zf.read("ppt/presentation.xml"))
+        sld_sz = pres_xml.find(f".//{p_ns}sldSz")
+        assert sld_sz is not None
+        slide_area = int(sld_sz.attrib["cx"]) * int(sld_sz.attrib["cy"])
+
+        slide_files = sorted(
+            name for name in zf.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)
+        )
+        assert len(slide_files) == 15
+
+        pptx_font_sizes: set[str] = set()
+        pic_count = 0
+        for sfile in slide_files:
+            sroot = ET.fromstring(zf.read(sfile))
+            stext = "".join(t.text or "" for t in sroot.findall(f".//{a_ns}t"))
+            assert "\u2014" not in stext and "\u2013" not in stext, f"{sfile} contains em/en-dash"
+            assert "Вывод:" not in stext, f"{sfile} contains repetitive takeaway banner"
+
+            for run in sroot.findall(f".//{a_ns}r"):
+                rpr = run.find(f"{a_ns}rPr")
+                assert rpr is not None and "sz" in rpr.attrib, f"{sfile} has run without explicit font size"
+                pptx_font_sizes.add(rpr.attrib["sz"])
+
+            for pic in sroot.findall(f".//{p_ns}pic"):
+                ext = pic.find(f".//{p_ns}spPr/{a_ns}xfrm/{a_ns}ext")
+                assert ext is not None
+                pic_area = int(ext.attrib["cx"]) * int(ext.attrib["cy"])
+                ratio = pic_area / slide_area
+                assert ratio >= 0.50, f"{sfile} picture covers {ratio:.1%} (< 50%) of slide"
+                pic_count += 1
+
+        assert pic_count == 12
+        assert 1 <= len(pptx_font_sizes) <= 3, f"Expected <= 3 PPTX font sizes, got {sorted(pptx_font_sizes)}"
